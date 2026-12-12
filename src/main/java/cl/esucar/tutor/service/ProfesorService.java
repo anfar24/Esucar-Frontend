@@ -2,6 +2,12 @@ package cl.esucar.tutor.service;
 
 import cl.esucar.tutor.model.Coincidencia;
 import cl.esucar.tutor.model.Profesor;
+import cl.esucar.tutor.model.PerfilProfesor;
+import cl.esucar.tutor.model.Rol;
+import cl.esucar.tutor.model.Usuario;
+import cl.esucar.tutor.repository.PerfilProfesorRepository;
+import cl.esucar.tutor.repository.UsuarioRepository;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 import cl.esucar.tutor.dto.PerfilProfesorRequest;
 import cl.esucar.tutor.dto.UsuarioResponse;
@@ -23,14 +29,26 @@ public class ProfesorService {
             "Investigación policial"
     );
 
-    private final List<Profesor> profesores = new ArrayList<>();
+    private final PerfilProfesorRepository perfilProfesorRepository;
+    private final UsuarioRepository usuarioRepository;
+
+    public ProfesorService(
+            PerfilProfesorRepository perfilProfesorRepository,
+            UsuarioRepository usuarioRepository
+    ) {
+        this.perfilProfesorRepository = perfilProfesorRepository;
+        this.usuarioRepository = usuarioRepository;
+    }
 
     public List<String> obtenerTemas() {
         return temas;
     }
 
-    public synchronized List<Profesor> obtenerProfesores() {
-        return List.copyOf(profesores);
+    @Transactional(readOnly = true)
+    public List<Profesor> obtenerProfesores() {
+        return perfilProfesorRepository.findAll().stream()
+                .map(PerfilProfesor::comoRespuesta)
+                .toList();
     }
 
     public boolean esTemaValido(String tema) {
@@ -47,13 +65,14 @@ public class ProfesorService {
         return false;
     }
 
-    public synchronized List<Coincidencia> buscarCoincidencias(
+    @Transactional(readOnly = true)
+    public List<Coincidencia> buscarCoincidencias(
             String tema,
             List<Long> excluidos
     ) {
         List<Coincidencia> resultados = new ArrayList<>();
 
-        for (Profesor profesor : profesores) {
+        for (Profesor profesor : obtenerProfesores()) {
 
             if (profesor.getCuposDisponibles() <= 0) {
                 continue;
@@ -103,10 +122,24 @@ public class ProfesorService {
         return resultados;
     }
 
-    public synchronized Profesor guardarPerfil(
+    @Transactional
+    public Profesor guardarPerfil(
             UsuarioResponse usuario,
             PerfilProfesorRequest perfil
     ) {
+        Usuario cuenta = usuarioRepository.buscarParaActualizar(usuario.getId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED,
+                        "La cuenta no está disponible"
+                ));
+
+        if (cuenta.getRol() != Rol.PROFESOR) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Solo los profesores pueden configurar este perfil"
+            );
+        }
+
         String principal = perfil.getEspecialidadPrincipal().trim();
         String secundaria = perfil.getEspecialidadSecundaria().trim();
         String terciaria = perfil.getEspecialidadTerciaria().trim();
@@ -129,20 +162,16 @@ public class ProfesorService {
             );
         }
 
-        Profesor profesor = new Profesor(
-                usuario.getId(),
-                usuario.getNombre(),
+        perfilProfesorRepository.buscarParaActualizar(usuario.getId());
+
+        PerfilProfesor profesor = new PerfilProfesor(
+                cuenta,
                 principal,
                 secundaria,
                 terciaria,
                 perfil.getCuposDisponibles()
         );
 
-        profesores.removeIf(
-                existente -> existente.getId().equals(usuario.getId())
-        );
-        profesores.add(profesor);
-
-        return profesor;
+        return perfilProfesorRepository.save(profesor).comoRespuesta();
     }
 }

@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import cl.esucar.tutor.repository.UsuarioRepository;
 
 
 import java.util.HashMap;
@@ -20,50 +21,63 @@ import java.util.UUID;
 
 @Service
 public class AuthService {
+    private final UsuarioRepository usuarioRepository;
 
-    private final Map<String, UsuarioResponse> usuarios = new HashMap<>();
-    private final Map<String, String> hashes = new HashMap<>();
     private final Map<String, Sesion> sesiones = new HashMap<>();
 
     private final BCryptPasswordEncoder bCryptPasswordEncoder =
             new BCryptPasswordEncoder();
-    private Long siguienteId = 1L;
+
+    public AuthService(UsuarioRepository usuarioRepository) {
+        this.usuarioRepository = usuarioRepository;
+    }
 
     public synchronized UsuarioResponse registrar(
             RegistroRequest registro
-    ){
+    ) {
         String correo = registro.getCorreo()
                 .trim()
                 .toLowerCase(Locale.ROOT);
 
-        if(usuarios.containsKey(correo)){
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "El correo ya esta registrado.");
-
+        if (usuarioRepository.existsByCorreo(correo)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "El correo ya está registrado"
+            );
         }
+
         Rol rol;
-        if (correo.endsWith("@alumno.esucar.cl")){
+
+        if (correo.endsWith("@alumno.esucar.cl")) {
             rol = Rol.ESTUDIANTE;
-        }else if (correo.endsWith("@profesor.esucar.cl")){
+        } else if (correo.endsWith("@profesor.esucar.cl")) {
             rol = Rol.PROFESOR;
-        }else {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El correo no es valido.");
+        } else {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "El correo no es válido"
+            );
         }
 
-        String hash = bCryptPasswordEncoder.encode(registro.getPassword());
+        String hash = bCryptPasswordEncoder.encode(
+                registro.getPassword()
+        );
 
-        UsuarioResponse usuario = new UsuarioResponse(
-                siguienteId,
+        Usuario usuario = new Usuario(
                 registro.getNombre().trim(),
                 correo,
+                hash,
                 rol
         );
 
-        usuarios.put(correo, usuario);
-        hashes.put(correo, hash);
+        Usuario guardado = usuarioRepository.save(usuario);
 
-        siguienteId++;
-
-        return usuario;
+        return new UsuarioResponse(
+                guardado.getId(),
+                guardado.getNombre(),
+                guardado.getCorreo(),
+                guardado.getRol()
+        );
     }
 
     public synchronized LoginResponse iniciarSesion(
@@ -73,19 +87,15 @@ public class AuthService {
                 .trim()
                 .toLowerCase(Locale.ROOT);
 
-        UsuarioResponse usuario = usuarios.get(correo);
-        String hashGuardado = hashes.get(correo);
-
-        if (usuario == null || hashGuardado == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.UNAUTHORIZED,
-                    "Correo o contraseña incorrectos"
-            );
-        }
+        Usuario usuario = usuarioRepository.findByCorreo(correo)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED,
+                        "Correo o contraseña incorrectos"
+                ));
 
         boolean passwordCorrecta = bCryptPasswordEncoder.matches(
                 login.getPassword(),
-                hashGuardado
+                usuario.getPasswordHash()
         );
 
         if (!passwordCorrecta) {
@@ -113,7 +123,14 @@ public class AuthService {
 
         sesiones.put(token, sesion);
 
-        return new LoginResponse(token, usuario);
+        UsuarioResponse respuesta = new UsuarioResponse(
+                usuario.getId(),
+                usuario.getNombre(),
+                usuario.getCorreo(),
+                usuario.getRol()
+        );
+
+        return new LoginResponse(token, respuesta);
     }
     public synchronized UsuarioResponse obtenerUsuario(
             String autorizacion
@@ -146,9 +163,9 @@ public class AuthService {
             );
         }
 
-        UsuarioResponse usuario = usuarios.get(
-                sesion.getCorreo()
-        );
+        Usuario usuario = usuarioRepository
+                .findByCorreo(sesion.getCorreo())
+                .orElse(null);
 
         if (usuario == null) {
             sesiones.remove(token);
@@ -159,7 +176,12 @@ public class AuthService {
             );
         }
 
-        return usuario;
+        return new UsuarioResponse(
+                usuario.getId(),
+                usuario.getNombre(),
+                usuario.getCorreo(),
+                usuario.getRol()
+        );
     }
 
 }

@@ -1,41 +1,8 @@
-### Guardar perfil del profesor: esperamos 200
-PUT http://localhost:8080/api/profesores/mi-perfil
-Authorization: Bearer TOKEN_DEL_PROFESOR
+### Login del profesor
+POST http://localhost:8080/api/auth/login
 Content-Type: application/json
 
 {
-  "especialidadPrincipal": "Legislación",
-  "especialidadSecundaria": "Violencia intrafamiliar",
-  "especialidadTerciaria": "Seguridad comunitaria",
-  "cuposDisponibles": 3
-}
-
-### Ver profesores: debe aparecer el profesor registrado
-GET http://localhost:8080/api/profesores
-
-### Buscar coincidencia: esperamos puntaje 100
-GET http://localhost:8080/api/coincidencias?tema=Legislaci%C3%B3n
-
-### Estudiante intenta guardar perfil: esperamos 403
-PUT http://localhost:8080/api/profesores/mi-perfil
-Authorization: Bearer TOKEN_DEL_ESTUDIANTE
-Content-Type: application/json
-
-{
-  "especialidadPrincipal": "Legislación",
-  "especialidadSecundaria": "Violencia intrafamiliar",
-  "especialidadTerciaria": "Seguridad comunitaria",
-  "cuposDisponibles": 3
-}
-
-### Profesor envía cupos negativos: esperamos 400
-PUT http://localhost:8080/api/profesores/mi-perfil
-Authorization: Bearer TOKEN_DEL_PROFESOR
-Content-Type: application/json
-
-{
-  "especialidadPrincipal": "Legislación",
-  "especialidadSecundaria": "Violencia intrafamiliar",
-  "especialidadTerciaria": "Seguridad comunitaria",
-  "cuposDisponibles": -1
+  "correo": "ana@profesor.esucar.cl",
+  "password": "ClaveDemo123"
 }
