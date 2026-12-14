@@ -8,6 +8,7 @@ import jakarta.validation.constraints.Size;
 public class RegistroRequest {
 
     @NotBlank(message= "El nombre es obligatorio")
+    @Size(max = 150)
     private String nombre;
 
     @NotBlank(message = "El correo es obligatorio")
@@ -17,6 +18,7 @@ public class RegistroRequest {
             message = "Usa un correo @alumno.esucar.cl o @profesor.esucar.cl"
 
     )
+    @Size(max = 250)
     private String correo;
 
     @NotBlank(message = "La contraseña es obligatoria")

@@ -57,4 +57,12 @@ public class Usuario {
         return rol;
     }
 
+    public void editarPerfil(String nombre, String correo) {
+        this.nombre = nombre;
+        this.correo = correo;
+    }
+
+    public void cambiarPasswordHash(String hash) {
+        this.password = hash;
+    }
 }
