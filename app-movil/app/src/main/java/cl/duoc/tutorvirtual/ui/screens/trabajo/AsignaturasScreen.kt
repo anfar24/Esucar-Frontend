@@ -51,6 +51,7 @@ fun AsignaturasScreen(
     onAbrirCuaderno: (trabajoId: String) -> Unit,
     onHerramientas: () -> Unit,
     onProfesorGuia: () -> Unit,
+    onCitaApa: () -> Unit,
     onCerrarSesion: () -> Unit
 ) {
     LaunchedEffect(usuario.id) { vm.usarUsuario(usuario) }
@@ -97,6 +98,10 @@ fun AsignaturasScreen(
 
                 OutlinedButton(onClick = onProfesorGuia, modifier = Modifier.fillMaxWidth()) {
                     Text(if (usuario.esEstudiante) "Buscar profesor guia" else "Mi perfil de profesor")
+                }
+
+                OutlinedButton(onClick = onCitaApa, modifier = Modifier.fillMaxWidth()) {
+                    Text("Generar cita APA con DOI")
                 }
 
                 TextButton(onClick = onHerramientas, modifier = Modifier.fillMaxWidth()) {
