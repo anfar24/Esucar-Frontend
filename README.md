@@ -303,3 +303,19 @@ No se configuró ni verificó un SMTP real en esta entrega y no se modificaron d
 - [Correo en Spring Boot](https://docs.spring.io/spring-boot/reference/io/email.html).
 - [MockMvc](https://docs.spring.io/spring-framework/reference/testing/mockmvc.html).
 - [Mailpit en Docker](https://mailpit.axllent.org/docs/install/docker/).
+
+## Swagger / OpenAPI
+
+- Interfaz local: http://localhost:8080/swagger-ui/index.html
+- Contrato JSON: http://localhost:8080/v3/api-docs
+- En Render: usar el dominio del backend con las mismas rutas.
+
+1. Reiniciar el backend actualizado.
+2. Abrir Swagger y ejecutar POST /api/auth/login con una cuenta registrada.
+3. Copiar el campo token de la respuesta.
+4. Pulsar Authorize y pegar solo el token, sin escribir Bearer.
+5. Probar las rutas protegidas con Try it out / Execute.
+
+El token es opaco, no JWT. Registro, login y recuperación no requieren Authorize.
+Cambiar contraseña o correo revoca la sesión: volver a iniciar sesión y actualizar Authorize.
+La documentación se genera con springdoc-openapi 3.2.1 para Spring Boot 4.
