@@ -319,3 +319,19 @@ No se configuró ni verificó un SMTP real en esta entrega y no se modificaron d
 El token es opaco, no JWT. Registro, login y recuperación no requieren Authorize.
 Cambiar contraseña o correo revoca la sesión: volver a iniciar sesión y actualizar Authorize.
 La documentación se genera con springdoc-openapi 3.2.1 para Spring Boot 4.
+
+## Desplegar en Render
+
+El Dockerfile compila con Java 17, ejecuta las pruebas y genera la imagen de ejecución.
+La conexión PostgreSQL se configura al arrancar; no se incorporan credenciales a la imagen.
+
+1. Subir Dockerfile, .dockerignore y render.yaml al repositorio.
+2. En Render crear Web Service desde este repo (rama master), runtime Docker, plan Free.
+3. Root Directory vacío, Dockerfile Path ./Dockerfile, Health Check Path /api/estado.
+4. Configurar DB_URL (JDBC del session pooler de Supabase, con sslmode=require), DB_USER y DB_PASSWORD.
+5. PASSWORD_RESET_DELIVERY=simulation. No hace falta configurar perfiles ni correo.
+6. Render entrega PORT automáticamente; application.properties ya usa esa variable.
+7. Desplegar y comprobar /api/estado y /swagger-ui/index.html en la URL asignada.
+
+Alternativa: crear Blueprint usando render.yaml y completar las tres variables de base de datos.
+No subir contraseñas al repositorio.

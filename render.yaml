@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: esucar-tutor-api
+    runtime: docker
+    plan: free
+    branch: master
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/estado
+    envVars:
+      - key: DB_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: PASSWORD_RESET_DELIVERY
+        value: simulation
