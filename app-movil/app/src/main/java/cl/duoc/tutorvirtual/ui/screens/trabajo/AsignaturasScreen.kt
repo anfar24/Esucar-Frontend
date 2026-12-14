@@ -44,16 +44,13 @@ import cl.duoc.tutorvirtual.ui.theme.FondoSuperficie
 import cl.duoc.tutorvirtual.ui.theme.TarjetaBlanca
 import cl.duoc.tutorvirtual.viewmodel.TrabajoViewModel
 
-/**
- * Después del login: el usuario elige su Programa y ve sus cuadernos.
- * Estudiante: un cuaderno por asignatura (se crean solos). Docente: los cuadernos que tiene asignados.
- */
 @Composable
 fun AsignaturasScreen(
     usuario: Usuario,
     vm: TrabajoViewModel,
     onAbrirCuaderno: (trabajoId: String) -> Unit,
     onHerramientas: () -> Unit,
+    onProfesorGuia: () -> Unit,
     onCerrarSesion: () -> Unit
 ) {
     LaunchedEffect(usuario.id) { vm.usarUsuario(usuario) }
@@ -98,6 +95,10 @@ fun AsignaturasScreen(
                     if (usuario.esEstudiante) FormularioUnirse(vm)
                 }
 
+                OutlinedButton(onClick = onProfesorGuia, modifier = Modifier.fillMaxWidth()) {
+                    Text(if (usuario.esEstudiante) "Buscar profesor guia" else "Mi perfil de profesor")
+                }
+
                 TextButton(onClick = onHerramientas, modifier = Modifier.fillMaxWidth()) {
                     Text("Ir a la guía, el tutor y la biblioteca")
                 }
@@ -128,7 +129,6 @@ private fun Encabezado(usuario: Usuario, onCerrarSesion: () -> Unit) {
     }
 }
 
-/** Tarjeta tipo "cuaderno": asignatura, estado, docentes, nota y botón formal para ingresar. */
 @Composable
 private fun TarjetaCuaderno(cuaderno: Trabajo, usuario: Usuario, onIngresar: () -> Unit) {
     Card(
@@ -178,7 +178,7 @@ private fun FormularioUnirse(vm: TrabajoViewModel) {
     Seccion("¿Trabajas en grupo?") {
         Text(
             "Si tu compañero ya tiene avances, ingresa el código de su cuaderno (lo encuentra dentro del cuaderno). " +
-                "Tu cuaderno vacío de esa asignatura se reemplaza por el del grupo.",
+                    "Tu cuaderno vacío de esa asignatura se reemplaza por el del grupo.",
             style = MaterialTheme.typography.bodySmall
         )
         CampoTexto(

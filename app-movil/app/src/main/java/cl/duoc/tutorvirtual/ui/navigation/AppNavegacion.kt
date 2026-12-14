@@ -26,30 +26,27 @@ import cl.duoc.tutorvirtual.ui.screens.auth.LoginScreen
 import cl.duoc.tutorvirtual.ui.screens.auth.RegistroScreen
 import cl.duoc.tutorvirtual.ui.screens.trabajo.AsignaturasScreen
 import cl.duoc.tutorvirtual.ui.screens.trabajo.CuadernoScreen
+import cl.duoc.tutorvirtual.ui.screens.trabajo.ProfesorGuiaScreen
 import cl.duoc.tutorvirtual.ui.theme.CarabinerosVerde
 import cl.duoc.tutorvirtual.viewmodel.AuthViewModel
 import cl.duoc.tutorvirtual.viewmodel.EstadoSesion
 import cl.duoc.tutorvirtual.viewmodel.CuadernoViewModel
+import cl.duoc.tutorvirtual.viewmodel.ProfesorGuiaViewModel
 import cl.duoc.tutorvirtual.viewmodel.TrabajoViewModel
 
-/** Rutas de navegación de la app. */
 object Rutas {
     const val LOGIN = "login"
     const val REGISTRO = "registro"
     const val ASIGNATURAS = "asignaturas"
     const val CUADERNO = "cuaderno/{id}"
     const val HERRAMIENTAS = "herramientas"
+    const val PROFESOR_GUIA = "profesor-guia"
 
     fun cuaderno(id: String) = "cuaderno/$id"
 }
 
-/** Gran sección según la sesión. */
 private enum class Seccion { CARGANDO, ACCESO, APP }
 
-/**
- * Punto de entrada de la interfaz:
- * sin sesión → login/registro; con sesión → asignaturas, detalle del trabajo y herramientas.
- */
 @Composable
 fun AppNavegacion(authVm: AuthViewModel = viewModel()) {
     val sesion by authVm.sesion.collectAsState()
@@ -99,7 +96,6 @@ private fun NavegacionAcceso(authVm: AuthViewModel) {
 @Composable
 private fun NavegacionApp(usuario: Usuario, onCerrarSesion: () -> Unit) {
     val nav = rememberNavController()
-    // Un solo TrabajoViewModel para recordar la asignatura elegida al volver atrás.
     val trabajoVm: TrabajoViewModel = viewModel()
 
     NavHost(
@@ -116,6 +112,7 @@ private fun NavegacionApp(usuario: Usuario, onCerrarSesion: () -> Unit) {
                 vm = trabajoVm,
                 onAbrirCuaderno = { id -> nav.navigate(Rutas.cuaderno(id)) },
                 onHerramientas = { nav.navigate(Rutas.HERRAMIENTAS) },
+                onProfesorGuia = { nav.navigate(Rutas.PROFESOR_GUIA) },
                 onCerrarSesion = onCerrarSesion
             )
         }
@@ -123,7 +120,6 @@ private fun NavegacionApp(usuario: Usuario, onCerrarSesion: () -> Unit) {
             Rutas.CUADERNO,
             arguments = listOf(navArgument("id") { type = NavType.StringType })
         ) { entrada ->
-            // viewModel() aquí queda ligado a esta pantalla: se crea al entrar y se libera al salir.
             val cuadernoVm: CuadernoViewModel = viewModel()
             CuadernoScreen(
                 usuario = usuario,
@@ -132,7 +128,14 @@ private fun NavegacionApp(usuario: Usuario, onCerrarSesion: () -> Unit) {
                 onVolver = { nav.popBackStack() }
             )
         }
-        // Pantallas anteriores (guía, tutor, biblioteca); se rediseñan en los próximos pasos.
+        composable(Rutas.PROFESOR_GUIA) {
+            val profesorVm: ProfesorGuiaViewModel = viewModel()
+            ProfesorGuiaScreen(
+                usuario = usuario,
+                vm = profesorVm,
+                onVolver = { nav.popBackStack() }
+            )
+        }
         composable(Rutas.HERRAMIENTAS) {
             EsucarApp(
                 onCambiarTrabajo = { nav.popBackStack(Rutas.ASIGNATURAS, inclusive = false) },

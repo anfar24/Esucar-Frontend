@@ -35,6 +35,7 @@ class ApiAuthRepository(
         return try {
             RetrofitClient.api.registrar(RegistroRequest(datos.nombre.trim(), correo, datos.contrasena))
             val respuesta = RetrofitClient.api.login(LoginRequest(correo, datos.contrasena))
+            sesion.guardarToken(respuesta.token)
             Resultado.Exito(guardarCopiaLocal(respuesta.usuario, datos.contrasena, datos.grado))
         } catch (e: HttpException) {
             Resultado.Error(mensajeError(e.code()))
@@ -47,6 +48,7 @@ class ApiAuthRepository(
         val correoLimpio = correo.trim().lowercase()
         return try {
             val respuesta = RetrofitClient.api.login(LoginRequest(correoLimpio, contrasena))
+            sesion.guardarToken(respuesta.token)
             Resultado.Exito(guardarCopiaLocal(respuesta.usuario, contrasena, null))
         } catch (e: HttpException) {
             if (e.code() == 401) {

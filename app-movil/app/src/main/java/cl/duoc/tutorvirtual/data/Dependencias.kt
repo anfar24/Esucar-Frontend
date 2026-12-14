@@ -4,20 +4,16 @@ import android.content.Context
 import cl.duoc.tutorvirtual.data.local.AppDatabase
 import cl.duoc.tutorvirtual.data.local.LocalArchivoStorage
 import cl.duoc.tutorvirtual.data.local.SesionStore
+import cl.duoc.tutorvirtual.data.remote.RetrofitClient
 import cl.duoc.tutorvirtual.data.repository.ApiAuthRepository
 import cl.duoc.tutorvirtual.data.repository.AuthRepository
 import cl.duoc.tutorvirtual.data.repository.DocumentoRepository
+import cl.duoc.tutorvirtual.data.repository.ProfesorGuiaRepository
 import cl.duoc.tutorvirtual.data.repository.RoomAuthRepository
 import cl.duoc.tutorvirtual.data.repository.RoomDocumentoRepository
 import cl.duoc.tutorvirtual.data.repository.RoomTrabajoRepository
 import cl.duoc.tutorvirtual.data.repository.TrabajoRepository
 
-
-
-/**
- * Lugar único donde se decide qué implementación usa cada repositorio.
- * Para pasar a la nube bastaría con cambiar las clases que se crean aquí.
- */
 object Dependencias {
 
     @Volatile private var auth: AuthRepository? = null
@@ -50,4 +46,7 @@ object Dependencias {
                 LocalArchivoStorage(context.applicationContext)
             ).also { documentos = it }
         }
+
+    fun profesorGuiaRepository(context: Context): ProfesorGuiaRepository =
+        ProfesorGuiaRepository(RetrofitClient.api, SesionStore(context.applicationContext))
 }
