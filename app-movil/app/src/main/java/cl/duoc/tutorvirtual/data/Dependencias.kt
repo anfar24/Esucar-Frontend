@@ -4,12 +4,15 @@ import android.content.Context
 import cl.duoc.tutorvirtual.data.local.AppDatabase
 import cl.duoc.tutorvirtual.data.local.LocalArchivoStorage
 import cl.duoc.tutorvirtual.data.local.SesionStore
+import cl.duoc.tutorvirtual.data.repository.ApiAuthRepository
 import cl.duoc.tutorvirtual.data.repository.AuthRepository
 import cl.duoc.tutorvirtual.data.repository.DocumentoRepository
 import cl.duoc.tutorvirtual.data.repository.RoomAuthRepository
 import cl.duoc.tutorvirtual.data.repository.RoomDocumentoRepository
 import cl.duoc.tutorvirtual.data.repository.RoomTrabajoRepository
 import cl.duoc.tutorvirtual.data.repository.TrabajoRepository
+
+
 
 /**
  * Lugar único donde se decide qué implementación usa cada repositorio.
@@ -23,9 +26,12 @@ object Dependencias {
 
     fun authRepository(context: Context): AuthRepository =
         auth ?: synchronized(this) {
-            auth ?: RoomAuthRepository(
-                AppDatabase.obtener(context).usuarioDao(),
-                SesionStore(context.applicationContext)
+            val usuarioDao = AppDatabase.obtener(context).usuarioDao()
+            val sesion = SesionStore(context.applicationContext)
+            auth ?: ApiAuthRepository(
+                usuarioDao,
+                sesion,
+                RoomAuthRepository(usuarioDao, sesion)
             ).also { auth = it }
         }
 

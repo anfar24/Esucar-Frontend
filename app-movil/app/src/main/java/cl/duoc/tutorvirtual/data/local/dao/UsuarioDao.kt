@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Upsert
 import cl.duoc.tutorvirtual.data.local.entity.UsuarioEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -18,6 +19,8 @@ interface UsuarioDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertarSiNoExiste(usuario: UsuarioEntity)
 
+    @Upsert
+    suspend fun guardar(usuario: UsuarioEntity)
     @Query("SELECT * FROM usuarios WHERE correo = :correo LIMIT 1")
     suspend fun buscarPorCorreo(correo: String): UsuarioEntity?
 
