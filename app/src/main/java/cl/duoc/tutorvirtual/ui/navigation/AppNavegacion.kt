@@ -25,10 +25,12 @@ import cl.duoc.tutorvirtual.ui.screens.EsucarApp
 import cl.duoc.tutorvirtual.ui.screens.auth.LoginScreen
 import cl.duoc.tutorvirtual.ui.screens.auth.RegistroScreen
 import cl.duoc.tutorvirtual.ui.screens.trabajo.AsignaturasScreen
+import cl.duoc.tutorvirtual.ui.screens.trabajo.CitaScreen
 import cl.duoc.tutorvirtual.ui.screens.trabajo.CuadernoScreen
 import cl.duoc.tutorvirtual.ui.screens.trabajo.ProfesorGuiaScreen
 import cl.duoc.tutorvirtual.ui.theme.CarabinerosVerde
 import cl.duoc.tutorvirtual.viewmodel.AuthViewModel
+import cl.duoc.tutorvirtual.viewmodel.CitaViewModel
 import cl.duoc.tutorvirtual.viewmodel.EstadoSesion
 import cl.duoc.tutorvirtual.viewmodel.CuadernoViewModel
 import cl.duoc.tutorvirtual.viewmodel.ProfesorGuiaViewModel
@@ -41,6 +43,7 @@ object Rutas {
     const val CUADERNO = "cuaderno/{id}"
     const val HERRAMIENTAS = "herramientas"
     const val PROFESOR_GUIA = "profesor-guia"
+    const val CITA_APA = "cita-apa"
 
     fun cuaderno(id: String) = "cuaderno/$id"
 }
@@ -113,6 +116,7 @@ private fun NavegacionApp(usuario: Usuario, onCerrarSesion: () -> Unit) {
                 onAbrirCuaderno = { id -> nav.navigate(Rutas.cuaderno(id)) },
                 onHerramientas = { nav.navigate(Rutas.HERRAMIENTAS) },
                 onProfesorGuia = { nav.navigate(Rutas.PROFESOR_GUIA) },
+                onCitaApa = { nav.navigate(Rutas.CITA_APA) },
                 onCerrarSesion = onCerrarSesion
             )
         }
@@ -135,6 +139,10 @@ private fun NavegacionApp(usuario: Usuario, onCerrarSesion: () -> Unit) {
                 vm = profesorVm,
                 onVolver = { nav.popBackStack() }
             )
+        }
+        composable(Rutas.CITA_APA) {
+            val citaVm: CitaViewModel = viewModel()
+            CitaScreen(usuario = usuario, vm = citaVm, onVolver = { nav.popBackStack() })
         }
         composable(Rutas.HERRAMIENTAS) {
             EsucarApp(

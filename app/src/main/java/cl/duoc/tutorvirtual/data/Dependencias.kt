@@ -4,9 +4,11 @@ import android.content.Context
 import cl.duoc.tutorvirtual.data.local.AppDatabase
 import cl.duoc.tutorvirtual.data.local.LocalArchivoStorage
 import cl.duoc.tutorvirtual.data.local.SesionStore
+import cl.duoc.tutorvirtual.data.remote.CrossrefClient
 import cl.duoc.tutorvirtual.data.remote.RetrofitClient
 import cl.duoc.tutorvirtual.data.repository.ApiAuthRepository
 import cl.duoc.tutorvirtual.data.repository.AuthRepository
+import cl.duoc.tutorvirtual.data.repository.CitaRepository
 import cl.duoc.tutorvirtual.data.repository.DocumentoRepository
 import cl.duoc.tutorvirtual.data.repository.ProfesorGuiaRepository
 import cl.duoc.tutorvirtual.data.repository.RoomAuthRepository
@@ -49,4 +51,7 @@ object Dependencias {
 
     fun profesorGuiaRepository(context: Context): ProfesorGuiaRepository =
         ProfesorGuiaRepository(RetrofitClient.api, SesionStore(context.applicationContext))
+
+    fun citaRepository(context: Context): CitaRepository =
+        CitaRepository(CrossrefClient.api, AppDatabase.obtener(context).citaDao())
 }
