@@ -158,6 +158,7 @@ private fun NavegacionApp(usuario: Usuario, onCerrarSesion: () -> Unit) {
         }
         composable(Rutas.HERRAMIENTAS) {
             EsucarApp(
+                remoteUsuario = usuario,
                 onCambiarTrabajo = { nav.popBackStack(Rutas.ASIGNATURAS, inclusive = false) },
                 onAsignacion = { nav.navigate(Rutas.PROFESOR_GUIA) },
                 onCerrarSesion = onCerrarSesion

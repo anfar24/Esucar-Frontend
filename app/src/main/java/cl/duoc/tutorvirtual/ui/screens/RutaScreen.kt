@@ -39,12 +39,12 @@ internal val RoutePaper = Color(0xFFF7F8EF)
 private val RouteSoft = Color(0xFFDCE6CF)
 
 @Composable
-internal fun RutaScreen(state: TutorState, go: (String) -> Unit, onMenu: () -> Unit, onSwitch: () -> Unit) {
+internal fun RutaScreen(state: TutorState, go: (String) -> Unit, onMenu: () -> Unit, onSwitch: () -> Unit, remoto: Boolean = false) {
     val current = ResearchJourney.currentIndex(state.values)
     val stage = ResearchJourney.stages[current]
     val finished = ResearchJourney.stages.all { it.isComplete(state.values) }
     Column(Modifier.fillMaxSize().background(RoutePaper).verticalScroll(rememberScrollState()).testTag("dashboard")) {
-        JourneyHeader(name = state.profileName.ifBlank { "estudiante" }, onMenu = onMenu, onDeadline = { go("avances") }, roleLabel = "Estudiante · Modo de prueba", onSwitch = onSwitch)
+        JourneyHeader(name = state.profileName.ifBlank { "estudiante" }, onMenu = onMenu, onDeadline = { go("avances") }, roleLabel = if (remoto) "Estudiante" else "Estudiante · Modo de prueba", onSwitch = onSwitch)
         Column(Modifier.widthIn(max = 720.dp).fillMaxWidth().align(Alignment.CenterHorizontally)
             .padding(horizontal = 16.dp).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Surface(shape = RoundedCornerShape(16.dp), color = RoutePaper, border = BorderStroke(1.dp, EsucarDorado)) {

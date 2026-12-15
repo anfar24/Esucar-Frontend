@@ -60,11 +60,16 @@ private val destinations = listOf("inicio" to "Ruta", "tutor" to "Tutor", "bibli
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable fun EsucarApp(
     vm: TutorViewModel = viewModel(),
+    remoteUsuario: cl.duoc.tutorvirtual.data.model.Usuario? = null,
     onCambiarTrabajo: () -> Unit = {},
     onAsignacion: () -> Unit = {},
     onCerrarSesion: () -> Unit = {}
 ) {
-    val state by vm.state.collectAsState()
+    val rawState by vm.state.collectAsState()
+    val state = if (remoteUsuario != null && rawState.loaded) rawState.copy(
+        values = rawState.values + mapOf("name" to remoteUsuario.nombre, "email" to remoteUsuario.correo),
+        activeProfileId = null
+    ) else rawState
     val nav = rememberNavController()
     val drawer = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
@@ -81,7 +86,7 @@ private val destinations = listOf("inicio" to "Ruta", "tutor" to "Tutor", "bibli
             displayedProfile = state.activeProfileId
         }
     }
-    if (showProfiles) ProfileSwitcher(state, { showProfiles = false }, vm::switchProfile)
+    if (showProfiles && remoteUsuario == null) ProfileSwitcher(state, { showProfiles = false }, vm::switchProfile)
     val menuDestinations = if (state.isTeacher) listOf("inicio" to "Estudiantes", "revisiones" to "Revisiones", "unidades" to "Guía metodológica", "biblioteca" to "Biblioteca", "perfil" to "Mi perfil")
         else destinations + listOf("unidades" to "Guía metodológica", "anteproyecto" to "Mi anteproyecto", "avances" to "Mis avances", "perfil" to "Mi perfil")
     ModalNavigationDrawer(
@@ -125,13 +130,13 @@ private val destinations = listOf("inicio" to "Ruta", "tutor" to "Tutor", "bibli
         }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
-            if (route != "bienvenida" && route != "inicio") DemoProfileBar(state) { showProfiles = true }
+            if (route != "bienvenida" && route != "inicio" && remoteUsuario == null) DemoProfileBar(state) { showProfiles = true }
             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp)) }
             NavHost(nav, startDestination = "bienvenida", modifier = Modifier.weight(1f)) {
                 composable("bienvenida") { WelcomeScreen(state = state, onStart = { nav.navigate("inicio") { popUpTo("bienvenida") { inclusive = true }; launchSingleTop = true } }) }
                 composable("inicio") {
                     if (state.isTeacher) TeacherDashboard(state, { scope.launch { drawer.open() } }, { showProfiles = true }, ::go)
-                    else RutaScreen(state, ::go, onMenu = { scope.launch { drawer.open() } }, onSwitch = { showProfiles = true })
+                    else RutaScreen(state, ::go, onMenu = { scope.launch { drawer.open() } }, onSwitch = { showProfiles = true }, remoto = remoteUsuario != null)
                 }
                 composable("unidades") { Units { go("etapa/$it") } }
                 composable("etapa/{id}") { back -> Stage(back.arguments?.getString("id")?.toIntOrNull() ?: 1) }
