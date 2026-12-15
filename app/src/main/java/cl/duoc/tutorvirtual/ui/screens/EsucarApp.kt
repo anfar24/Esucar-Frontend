@@ -83,8 +83,7 @@ private val destinations = listOf("inicio" to "Ruta", "tutor" to "Tutor", "bibli
     }
     if (showProfiles) ProfileSwitcher(state, { showProfiles = false }, vm::switchProfile)
     val menuDestinations = if (state.isTeacher) listOf("inicio" to "Estudiantes", "revisiones" to "Revisiones", "unidades" to "Guía metodológica", "biblioteca" to "Biblioteca", "perfil" to "Mi perfil")
-        // El anteproyecto y los avances ahora viven en los cuadernos (pantalla Asignaturas).
-        else destinations + listOf("unidades" to "Guía metodológica", "perfil" to "Mi perfil")
+        else destinations + listOf("unidades" to "Guía metodológica", "anteproyecto" to "Mi anteproyecto", "avances" to "Mis avances", "perfil" to "Mi perfil")
     ModalNavigationDrawer(
         drawerState = drawer,
         gesturesEnabled = route != "bienvenida",
@@ -137,12 +136,11 @@ private val destinations = listOf("inicio" to "Ruta", "tutor" to "Tutor", "bibli
                 composable("unidades") { Units { go("etapa/$it") } }
                 composable("etapa/{id}") { back -> Stage(back.arguments?.getString("id")?.toIntOrNull() ?: 1) }
                 composable("anteproyecto?section={section}", arguments = listOf(navArgument("section") { type = NavType.IntType; defaultValue = -1 })) { entry ->
-                    // Rediseño: el anteproyecto se trabaja en su cuaderno; se vuelve a Asignaturas.
-                    LaunchedEffect(Unit) { onCambiarTrabajo() }
+                    if (state.isTeacher) RoleNotice { go("inicio") } else Project(state, vm::save, entry.arguments?.getInt("section") ?: -1)
                 }
                 composable("avances") {
                     if (state.isTeacher) TeacherDeliveries(state) { go("revision?index=$it") }
-                    else LaunchedEffect(Unit) { onCambiarTrabajo() } // los avances ahora están en el cuaderno
+                    else Advances(state, vm::save, vm::submitHito, vm::withdrawHito)
                 }
                 composable("revisiones") {
                     if (state.isTeacher) TeacherDeliveries(state) { go("revision?index=$it") } else RoleNotice { go("inicio") }
