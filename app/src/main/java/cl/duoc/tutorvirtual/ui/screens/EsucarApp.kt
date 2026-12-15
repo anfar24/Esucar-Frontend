@@ -93,19 +93,55 @@ private val destinations = listOf("inicio" to "Ruta", "tutor" to "Tutor", "bibli
         drawerState = drawer,
         gesturesEnabled = route != "bienvenida",
         drawerContent = {
-            ModalDrawerSheet(drawerContainerColor = FondoSuperficie) {
-                Text("Tutor Virtual ESUCAR", style = MaterialTheme.typography.titleLarge, color = CarabinerosVerde, fontWeight = FontWeight.Bold, modifier = Modifier.padding(24.dp))
-                menuDestinations.forEach { (destination, label) ->
-                    NavigationDrawerItem(label = { Text(label) }, selected = route == destination,
-                        onClick = { go(destination); scope.launch { drawer.close() } },
-                        colors = NavigationDrawerItemDefaults.colors(selectedContainerColor = CarabinerosVerdeClaro, selectedTextColor = CarabinerosVerde))
+            ModalDrawerSheet(
+                modifier = Modifier.width(330.dp),
+                drawerContainerColor = FondoSuperficie,
+                drawerShape = RoundedCornerShape(topEnd = 30.dp, bottomEnd = 30.dp)
+            ) {
+                Column(Modifier.fillMaxHeight().verticalScroll(rememberScrollState())) {
+                    Surface(
+                        color = RouteForest,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(bottomEnd = 26.dp)
+                    ) {
+                        Column(Modifier.padding(start = 22.dp, end = 18.dp, top = 28.dp, bottom = 22.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                EsucarLogo(Modifier.size(46.dp))
+                                Spacer(Modifier.width(12.dp))
+                                Column {
+                                    Text("ESUCAR", color = TarjetaBlanca, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
+                                    Text("Tutor Virtual", color = EsucarDorado, style = MaterialTheme.typography.labelLarge)
+                                }
+                            }
+                            Spacer(Modifier.height(18.dp))
+                            Text(state.value("name").ifBlank { "Usuario ESUCAR" }, color = TarjetaBlanca, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                            Text(if (state.isTeacher) "Perfil docente" else "Estudiante", color = TarjetaBlanca.copy(alpha = .78f), style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    Text("Mi trabajo", color = CarabinerosVerde, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 22.dp, vertical = 6.dp))
+                    val trabajo = if (state.isTeacher) listOf("inicio" to "Estudiantes", "revisiones" to "Revisiones") else listOf("inicio" to "Ruta", "anteproyecto" to "Mi anteproyecto", "avances" to "Mis avances")
+                    trabajo.forEach { (destination, label) ->
+                        val icon = when (destination) { "inicio" -> R.drawable.ic_home; "anteproyecto" -> R.drawable.ic_edit; else -> R.drawable.ic_chart }
+                        NavigationDrawerItem(icon = { Icon(painterResource(icon), null) }, label = { Text(label) }, selected = route == destination,
+                            onClick = { go(destination); scope.launch { drawer.close() } }, modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp),
+                            colors = NavigationDrawerItemDefaults.colors(selectedContainerColor = CarabinerosVerde, selectedTextColor = TarjetaBlanca, selectedIconColor = TarjetaBlanca, unselectedTextColor = RouteForest, unselectedIconColor = CarabinerosVerde))
+                    }
+                    Text("Apoyo académico", color = CarabinerosVerde, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 22.dp, vertical = 10.dp))
+                    listOf("tutor" to "Tutor", "biblioteca" to "Biblioteca", "unidades" to "Guía metodológica").forEach { (destination, label) ->
+                        val icon = when (destination) { "tutor" -> R.drawable.ic_chat; "biblioteca" -> R.drawable.ic_library; else -> R.drawable.ic_research }
+                        NavigationDrawerItem(icon = { Icon(painterResource(icon), null) }, label = { Text(label) }, selected = route == destination,
+                            onClick = { go(destination); scope.launch { drawer.close() } }, modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp),
+                            colors = NavigationDrawerItemDefaults.colors(selectedContainerColor = CarabinerosVerde, selectedTextColor = TarjetaBlanca, selectedIconColor = TarjetaBlanca, unselectedTextColor = RouteForest, unselectedIconColor = CarabinerosVerde))
+                    }
+                    HorizontalDivider(Modifier.padding(horizontal = 22.dp, vertical = 12.dp), color = EsucarDorado.copy(alpha = .55f))
+                    NavigationDrawerItem(icon = { Icon(painterResource(R.drawable.ic_person), null) }, label = { Text("Mi perfil") }, selected = route == "perfil", onClick = { go("perfil"); scope.launch { drawer.close() } }, modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp))
+                    NavigationDrawerItem(icon = { Icon(painterResource(R.drawable.ic_books), null) }, label = { Text("Asignaturas") }, selected = false, onClick = { scope.launch { drawer.close() }; onCambiarTrabajo() }, modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp))
+                    if (!state.isTeacher) NavigationDrawerItem(icon = { Icon(painterResource(R.drawable.ic_crest), null) }, label = { Text("Elegir profesor") }, selected = false, onClick = { scope.launch { drawer.close() }; onAsignacion() }, modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp))
+                    TextButton(onClick = { showProfiles = true }, modifier = Modifier.padding(horizontal = 18.dp)) { Text("Cambiar de perfil", color = CarabinerosVerde) }
+                    NavigationDrawerItem(icon = { Icon(painterResource(R.drawable.ic_error), null) }, label = { Text("Cerrar sesión") }, selected = false, onClick = { scope.launch { drawer.close() }; onCerrarSesion() }, modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp), colors = NavigationDrawerItemDefaults.colors(unselectedTextColor = MaterialTheme.colorScheme.error, unselectedIconColor = MaterialTheme.colorScheme.error))
+                    Spacer(Modifier.height(18.dp))
                 }
-                TextButton(onClick = { showProfiles = true }, modifier = Modifier.padding(horizontal = 16.dp)) { Text("Cambiar de perfil") }
-                HorizontalDivider(Modifier.padding(vertical = 8.dp), color = CarabinerosVerdeClaro)
-                // Acceso nuevo (rediseño): volver a "Asignaturas" o cerrar la sesión.
-                TextButton(onClick = { scope.launch { drawer.close() }; onCambiarTrabajo() }, modifier = Modifier.padding(horizontal = 16.dp)) { Text("Asignaturas") }
-                if (!state.isTeacher) TextButton(onClick = { scope.launch { drawer.close() }; onAsignacion() }, modifier = Modifier.padding(horizontal = 16.dp)) { Text("Elegir profesor") }
-                TextButton(onClick = { scope.launch { drawer.close() }; onCerrarSesion() }, modifier = Modifier.padding(horizontal = 16.dp)) { Text("Cerrar sesión") }
             }
         }
     ) {
