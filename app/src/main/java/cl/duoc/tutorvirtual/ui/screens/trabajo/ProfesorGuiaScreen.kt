@@ -19,6 +19,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -32,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
 import cl.duoc.tutorvirtual.data.model.Usuario
 import cl.duoc.tutorvirtual.data.remote.CoincidenciaResponse
 import cl.duoc.tutorvirtual.ui.components.Aviso
@@ -90,6 +92,7 @@ fun ProfesorGuiaScreen(
 @Composable
 private fun SeccionEstudiante(vm: ProfesorGuiaViewModel) {
     val estado by vm.estado.collectAsState()
+    var pendiente by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<CoincidenciaResponse?>(null) }
     val asignado = estado.miProfesor
 
     if (asignado != null) {
@@ -124,7 +127,19 @@ private fun SeccionEstudiante(vm: ProfesorGuiaViewModel) {
         Text("Buscar profesores")
     }
     estado.coincidencias.forEach { coincidencia ->
-        TarjetaCoincidencia(coincidencia, onAceptar = { vm.aceptarProfesor(coincidencia.profesor.id) })
+        TarjetaCoincidencia(coincidencia, onAceptar = {
+            if (coincidencia.puntaje < 100) pendiente = coincidencia
+            else vm.aceptarProfesor(coincidencia.profesor.id)
+        })
+    }
+    pendiente?.let { coincidencia ->
+        AlertDialog(
+            onDismissRequest = { pendiente = null },
+            title = { Text("Hay profesores especialistas en tu tema") },
+            text = { Text("Esta opción tiene una coincidencia menor. ¿Estás seguro de que no quieres elegir a los profesores especialistas? Después de confirmar, no podrás cambiar la asignación desde tu cuenta.") },
+            confirmButton = { TextButton(onClick = { vm.aceptarProfesor(coincidencia.profesor.id); pendiente = null }) { Text("Sí, elegir este profesor") } },
+            dismissButton = { TextButton(onClick = { pendiente = null }) { Text("Volver a revisar") } }
+        )
     }
 }
 
@@ -141,7 +156,9 @@ private fun TarjetaCoincidencia(coincidencia: CoincidenciaResponse, onAceptar: (
             Text(profesor.nombre, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text("Especialidades: ${profesor.especialidadPrincipal}, ${profesor.especialidadSecundaria}, ${profesor.especialidadTerciaria}")
             Text("Cupos disponibles: ${profesor.cuposDisponibles}")
-            Text("Puntaje: ${coincidencia.puntaje} - ${coincidencia.motivo}")
+            val colorPuntaje = if (coincidencia.puntaje >= 100) Color(0xFF087F3E) else if (coincidencia.puntaje >= 75) Color(0xFF5C8F35) else MaterialTheme.colorScheme.onSurfaceVariant
+            Text("${coincidencia.puntaje}% de coincidencia", color = colorPuntaje, fontWeight = FontWeight.Bold)
+            Text(coincidencia.motivo, color = colorPuntaje)
             Button(
                 onClick = onAceptar,
                 enabled = profesor.cuposDisponibles > 0,
