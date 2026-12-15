@@ -61,6 +61,7 @@ private val destinations = listOf("inicio" to "Ruta", "tutor" to "Tutor", "bibli
 @Composable fun EsucarApp(
     vm: TutorViewModel = viewModel(),
     onCambiarTrabajo: () -> Unit = {},
+    onAsignacion: () -> Unit = {},
     onCerrarSesion: () -> Unit = {}
 ) {
     val state by vm.state.collectAsState()
@@ -99,6 +100,7 @@ private val destinations = listOf("inicio" to "Ruta", "tutor" to "Tutor", "bibli
                 HorizontalDivider(Modifier.padding(vertical = 8.dp), color = CarabinerosVerdeClaro)
                 // Acceso nuevo (rediseño): volver a "Asignaturas" o cerrar la sesión.
                 TextButton(onClick = { scope.launch { drawer.close() }; onCambiarTrabajo() }, modifier = Modifier.padding(horizontal = 16.dp)) { Text("Asignaturas") }
+                if (!state.isTeacher) TextButton(onClick = { scope.launch { drawer.close() }; onAsignacion() }, modifier = Modifier.padding(horizontal = 16.dp)) { Text("Elegir profesor") }
                 TextButton(onClick = { scope.launch { drawer.close() }; onCerrarSesion() }, modifier = Modifier.padding(horizontal = 16.dp)) { Text("Cerrar sesión") }
             }
         }

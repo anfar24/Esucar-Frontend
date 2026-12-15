@@ -109,7 +109,7 @@ private fun NavegacionApp(usuario: Usuario, onCerrarSesion: () -> Unit) {
         navController = nav,
         // El estudiante conserva la experiencia visual de la versión base;
         // los perfiles docentes usan el panel académico remoto.
-        startDestination = if (!usuario.esEstudiante) "panel" else Rutas.ASIGNATURAS,
+        startDestination = if (!usuario.esEstudiante) "panel" else Rutas.HERRAMIENTAS,
         enterTransition = { slideInHorizontally { it / 3 } + fadeIn() },
         exitTransition = { fadeOut() },
         popEnterTransition = { fadeIn() },
@@ -159,6 +159,7 @@ private fun NavegacionApp(usuario: Usuario, onCerrarSesion: () -> Unit) {
         composable(Rutas.HERRAMIENTAS) {
             EsucarApp(
                 onCambiarTrabajo = { nav.popBackStack(Rutas.ASIGNATURAS, inclusive = false) },
+                onAsignacion = { nav.navigate(Rutas.PROFESOR_GUIA) },
                 onCerrarSesion = onCerrarSesion
             )
         }
