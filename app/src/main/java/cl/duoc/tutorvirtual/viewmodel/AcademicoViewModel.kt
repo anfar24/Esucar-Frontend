@@ -50,6 +50,7 @@ class AcademicoViewModel(application:Application):AndroidViewModel(application) 
     private val m=MutableStateFlow(AcademicoEstado())
     val estado=m.asStateFlow()
     private var rol="ESTUDIANTE"
+    private var avisosJob: Job? = null
     fun actualizar(f:(AcademicoEstado)->AcademicoEstado){m.update(f)}
     private suspend fun refrescar() {
         val h=repo.auth()
@@ -58,6 +59,27 @@ class AcademicoViewModel(application:Application):AndroidViewModel(application) 
         val contactos=if(rol!="ESTUDIANTE")repo.api.contactos(h) else emptyList()
         val mensajes=if(rol!="ESTUDIANTE")repo.api.mensajes(h) else emptyList()
         m.update{it.copy(entregas=entregas,asignaciones=asignaciones,avisos=avisos,profesores=profesores,temas=temas,contactos=contactos,mensajes=mensajes)}
+    }
+    private suspend fun refrescarAvisos() {
+        val avisos = repo.api.avisos(repo.auth())
+        m.update { it.copy(avisos = avisos) }
+    }
+    fun iniciarPollingAvisos() {
+        avisosJob?.cancel()
+        avisosJob = viewModelScope.launch {
+            while (isActive) {
+                delay(5_000)
+                runCatching { refrescarAvisos() }
+            }
+        }
+    }
+    fun detenerPollingAvisos() {
+        avisosJob?.cancel()
+        avisosJob = null
+    }
+    override fun onCleared() {
+        detenerPollingAvisos()
+        super.onCleared()
     }
     fun cargar(nuevoRol:String){rol=nuevoRol;tarea{refrescar()}}
     private fun fallo(t:String){m.update{it.copy(mensaje=t,error=true)}}

@@ -44,8 +44,12 @@ import java.io.File
     val permiso=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     LaunchedEffect(usuario.id) {
         vm.cargar(rol)
+        if (!estudiante) vm.iniciarPollingAvisos()
         cl.duoc.tutorvirtual.push.PushRegistro.registrar(context)
         if(Build.VERSION.SDK_INT>=33&&ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED) permiso.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+    DisposableEffect(usuario.id, estudiante) {
+        onDispose { vm.detenerPollingAvisos() }
     }
     LaunchedEffect(s.archivoLocal) {
         s.archivoLocal?.let { path ->
