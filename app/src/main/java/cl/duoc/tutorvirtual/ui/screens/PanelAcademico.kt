@@ -75,7 +75,7 @@ import java.io.File
             if(coordinador)tabs.add("profesores" to "Crear profesor")
             tabs.forEach{(id,titulo)->TextButton(onClick={seccion=id;editor=false},enabled=!s.cargando){Text(titulo,fontWeight=if(seccion==id)FontWeight.Bold else FontWeight.Normal)}}
         }
-        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
+        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).imePadding().navigationBarsPadding().padding(start=20.dp,end=20.dp,top=20.dp,bottom=36.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
                 TextButton(onClick={vm.cargar(rol)},enabled=!s.cargando){Text("Actualizar")}
                 TextButton(onClick={seccion="cuenta"},enabled=!s.cargando){Text("Mi cuenta")}
