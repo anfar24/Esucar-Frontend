@@ -63,6 +63,7 @@ private val destinations = listOf("inicio" to "Ruta", "tutor" to "Tutor", "bibli
     remoteUsuario: cl.duoc.tutorvirtual.data.model.Usuario? = null,
     onCambiarTrabajo: () -> Unit = {},
     onAsignacion: () -> Unit = {},
+    onEnviarProfesor: () -> Unit = {},
     onCerrarSesion: () -> Unit = {}
 ) {
     val rawState by vm.state.collectAsState()
@@ -194,7 +195,7 @@ private val destinations = listOf("inicio" to "Ruta", "tutor" to "Tutor", "bibli
                 composable("bienvenida") { WelcomeScreen(state = state, onStart = { nav.navigate("inicio") { popUpTo("bienvenida") { inclusive = true }; launchSingleTop = true } }) }
                 composable("inicio") {
                     if (state.isTeacher) TeacherDashboard(state, { scope.launch { drawer.open() } }, { showProfiles = true }, ::go)
-                    else RutaScreen(state, ::go, onMenu = { scope.launch { drawer.open() } }, onSwitch = { showProfiles = true }, remoto = remoteUsuario != null)
+                    else RutaScreen(state, ::go, onMenu = { scope.launch { drawer.open() } }, onSwitch = { showProfiles = true }, remoto = remoteUsuario != null, onEnviarProfesor = onEnviarProfesor)
                 }
                 composable("unidades") { Units { go("etapa/$it") } }
                 composable("etapa/{id}") { back -> Stage(back.arguments?.getString("id")?.toIntOrNull() ?: 1) }

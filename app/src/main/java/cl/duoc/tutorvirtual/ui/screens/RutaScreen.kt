@@ -39,7 +39,7 @@ internal val RoutePaper = Color(0xFFF7F8EF)
 private val RouteSoft = Color(0xFFDCE6CF)
 
 @Composable
-internal fun RutaScreen(state: TutorState, go: (String) -> Unit, onMenu: () -> Unit, onSwitch: () -> Unit, remoto: Boolean = false) {
+internal fun RutaScreen(state: TutorState, go: (String) -> Unit, onMenu: () -> Unit, onSwitch: () -> Unit, remoto: Boolean = false, onEnviarProfesor: () -> Unit = {}) {
     val current = ResearchJourney.currentIndex(state.values)
     val stage = ResearchJourney.stages[current]
     val finished = ResearchJourney.stages.all { it.isComplete(state.values) }
@@ -65,6 +65,16 @@ internal fun RutaScreen(state: TutorState, go: (String) -> Unit, onMenu: () -> U
                                 shape = RoundedCornerShape(10.dp), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).testTag("nav_anteproyecto")) {
                                 Text(if (finished) "Revisar anteproyecto  →" else "Continuar anteproyecto  →", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            }
+                            if (finished && remoto) {
+                                OutlinedButton(
+                                    onClick = onEnviarProfesor,
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
+                                    border = BorderStroke(1.dp, CarabinerosVerde),
+                                    shape = RoundedCornerShape(10.dp)
+                                ) {
+                                    Text("Enviar al profesor →", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = CarabinerosVerde)
+                                }
                             }
                         }
                     }
