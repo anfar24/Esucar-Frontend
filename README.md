@@ -1,337 +1,128 @@
-# ESUCAR · Tutor API
+# Tutor Virtual ESUCAR — Versión 3 Ana Farmer y Hugo León. Profesor Juan Azocar sección 
 
-Backend de apoyo a la asignación de profesores guía. Desarrollado por Hugo León y Ana Farmer para DSY1105 con Java 17, Spring Boot 4.2, Spring Data JPA y PostgreSQL en Supabase.
+Proyecto nuevo a partir de la versión 2 (repositorio `ana-farmer/ESUCAR`). Se instala junto a las versiones anteriores porque usa otro identificador (`cl.duoc.tutorvirtual.v3`) y aparece en el teléfono como **Tutor ESUCAR v3**.
 
-Permite registrar alumnos y profesores, iniciar sesión, editar una cuenta, cambiar o recuperar su contraseña, configurar especialidades/cupos y asignar un profesor a un alumno.
+Aplicación Android académica con Kotlin, Jetpack Compose y Material 3. Conserva la paleta institucional del proyecto: verde `#007328`, verde claro `#DCE1D6`, dorado `#C5A059` y fondo `#F6FBF3`.
 
-## Para Ana: qué conectar primero
+## Funciones
 
-El contrato completo está en [docs/INTEGRACION_ANA.md](docs/INTEGRACION_ANA.md). Las solicitudes de ejemplo están en [pruebas-cuenta.http](pruebas-cuenta.http).
+- Pantalla inicial en cada apertura: Comenzar para visitantes y saludo personalizado con transición automática de dos segundos para perfiles locales guardados.
+- Inicio Ruta de titulación: cabecera institucional, acción para continuar, cinco etapas conectadas y próxima entrega.
+- Navegación inferior Ruta / Tutor / Biblioteca y menú para guía, anteproyecto, avances y perfil.
+- Cinco etapas metodológicas alimentadas desde `GuiaRepository`.
+- Anteproyecto con ocho apartados, validación de completitud, borradores y resumen.
+- Tutor de preguntas frecuentes con búsqueda textual y categorías, disponible sin conexión.
+- Biblioteca de orientación local y enlace externo a APA Style.
+- Registro de cuatro hitos, envío de versiones y revisión del profesor de prueba con observaciones, aprobación o solicitud de correcciones.
+- Progreso calculado desde los apartados completados y compartido entre pantallas.
+- Perfil editable, cámara mediante aplicación del sistema y galería con permiso persistente de lectura.
+- Notificaciones locales aproximadas a las 09:00 del día de entrega.
+- Guardado local con DataStore y ViewModel con StateFlow.
 
-| Pantalla | Endpoint | Sesión |
-|---|---|---|
-| Mi perfil | `GET /api/usuarios/mi-perfil` | Bearer |
-| Editar nombre/correo | `PUT /api/usuarios/mi-perfil` | Bearer |
-| Cambiar contraseña | `PUT /api/auth/password` | Bearer |
-| Olvidé mi contraseña | `POST /api/auth/recuperar-password` | Pública |
-| Ingresar código y nueva clave | `POST /api/auth/restablecer-password` | Pública |
-| Cerrar sesión | `POST /api/auth/logout` | Bearer |
+## Ejecutar
 
-Cambiar el correo o la contraseña invalida las sesiones de la cuenta: el frontend debe borrar su token y volver al login. Editar solamente el nombre conserva la sesión. El rol no se puede modificar desde el formulario.
-
-## Requisitos
-
-- JDK 17 o superior; el proyecto compila para Java 17.
-- Maven Wrapper incluido: `mvnw.cmd` en Windows y `./mvnw` en Linux/macOS.
-- PostgreSQL con las tablas del proyecto para la ejecución normal.
-- La recuperación está simulada por defecto: no requiere SMTP, acceso a los dominios ni activar perfiles.
-- Las pruebas automáticas utilizan H2 y correo simulado: **no requieren Supabase ni SMTP real**.
-
-## Ejecutar localmente
-
-Configura las variables en **IntelliJ → Run → Edit Configurations → Environment variables**, en la terminal o en Render. `.env.example` es una plantilla; Spring Boot no la carga automáticamente.
-
-| Variable | Obligatoria | Ejemplo / valor predeterminado |
-|---|---|---|
-| `DB_URL` | Sí | `jdbc:postgresql://HOST_POOLER:5432/postgres?sslmode=require` |
-| `DB_USER` | Sí | Usuario exacto de Session pooler |
-| `DB_PASSWORD` | Sí | Contraseña de PostgreSQL |
-| `PORT` | No | `8080` |
-| `PASSWORD_RESET_DELIVERY` | No | `simulation` por defecto; `smtp` solo si se quiere correo real |
-| `MAIL_ENABLED` | Solo SMTP | `false`; no afecta a la simulación por defecto |
-| `MAIL_FROM` | Para correo | Remitente autorizado por el servidor SMTP |
-| `MAIL_HOST` | Para correo | `localhost` |
-| `MAIL_PORT` | Para correo | `1025` |
-| `MAIL_USERNAME` | Según proveedor | Vacío |
-| `MAIL_PASSWORD` | Según proveedor | Vacío |
-| `MAIL_SMTP_AUTH` | Según proveedor | `false` |
-| `MAIL_STARTTLS` | Según proveedor | `false`; SMTP real habitualmente requiere `true` |
-| `MAIL_SSL` | Según proveedor | `false`; usar según las instrucciones del proveedor |
-
-Ejemplo en PowerShell; reemplaza los marcadores localmente:
+Abrir esta carpeta con Android Studio, sincronizar Gradle y ejecutar el módulo `app` en un dispositivo API 24 o superior. El SDK configurado es compileSdk 37 / targetSdk 36; usar el JDK integrado de Android Studio.
 
 ```powershell
-$env:JAVA_HOME='C:
-utaajdk-17'
-$env:DB_URL='jdbc:postgresql://HOST_POOLER:5432/postgres?sslmode=require'
-$env:DB_USER='USUARIO_POOLER'
-$env:DB_PASSWORD='CONTRASEÑA_LOCAL'
-.\mvnw.cmd spring-boot:run
+./gradlew.bat assembleDebug testDebugUnitTest
+./gradlew.bat connectedDebugAndroidTest lintDebug
 ```
 
-En Linux/macOS usa `export NOMBRE='valor'` y `./mvnw spring-boot:run`.
+APK de depuración: `app/build/outputs/apk/debug/app-debug.apk`.
 
-Comprobación: `GET http://localhost:8080/api/estado` debe responder `Backend ESUCAR funcionando`.
+La carpeta `output/` contiene archivos locales de trabajo y está excluida del repositorio.
 
-### Tablas
+Si el JDK de Windows muestra `Unable to establish loopback connection`, utilizar `tools/verify.ps1`, que configura una ruta temporal corta únicamente para el proceso de verificación.
 
-Hibernate usa `ddl-auto=validate`: comprueba la estructura sin modificarla. En una base nueva, ejecuta en orden:
+## Organización
 
-1. [sql/01_crear_usuarios.sql](sql/01_crear_usuarios.sql).
-2. [sql/02_crear_profesores.sql](sql/02_crear_profesores.sql).
-3. [sql/03_crear_asignaciones.sql](sql/03_crear_asignaciones.sql).
+- `MainActivity.kt`: entrada y tema.
+- `ui/screens/EsucarApp.kt`: navegación, componentes compartidos y pantallas.
+- `ui/screens/Reminders.kt`: programación y recepción de recordatorios.
+- `viewmodel/TutorViewModel.kt`: estado compartido y persistencia local.
+- `data/repository`: guía y preguntas frecuentes didácticas.
+- `ui/theme`: colores y tipografía.
 
-Si las tablas ya existen, no vuelvas a crearlas ni las borres. **Esta actualización de perfil y contraseñas no necesita migraciones nuevas.** Los códigos de recuperación son temporales en memoria.
+La navegación activa utiliza `EsucarApp`; se eliminaron las pantallas anteriores para evitar mantener contenido duplicado.
 
-## Pruebas JUnit y cobertura
+## Uso y alcance
 
-Desde la raíz de `tutor-api`:
+Guardar cada borrador antes de salir; «Completar» requiere al menos 20 caracteres, lo cual comprueba completitud mínima y no calidad académica. Se puede volver a guardar como borrador para reabrir el apartado. El tutor usa contenido local, no un servicio de IA. La app incluye dos identidades locales de demostración y recuerda la última seleccionada. No existe autenticación ni sincronización institucional.
 
-```powershell
-.\mvnw.cmd clean verify
-```
+Tras guardar o cambiar fechas y estados de envío, pulsar «Programar / actualizar recordatorios». Repetir después de reiniciar el teléfono. Los hitos enviados no se programan al actualizar recordatorios. El sistema puede retrasar las alarmas y requiere autorización de notificaciones desde Android 13.
 
-No configures `spring.profiles.active=test` en producción. Las pruebas de contexto seleccionan ese perfil por anotación y utilizan una base H2 temporal. Las pruebas de integración simulan el transporte SMTP; no envían mensajes reales.
+La foto se conserva entre reinicios. La cámara se abre con una aplicación externa mediante FileProvider; no se solicita permiso de acceso directo al sensor. Cancelar conserva la foto anterior.
 
-Resultados generados:
+La bienvenida y el inicio utilizan el escudo suministrado por el usuario. El recorte del margen exterior se aplica al renderizar, conservando intacto el archivo original y su diseño. Quedan pendientes fotografías y documentos institucionales autorizados. El contenido local orienta y debe ser revisado por el profesor guía.
 
-- `target/surefire-reports/`: resultados JUnit.
-- `target/site/jacoco/index.html`: cobertura visual.
-- `target/site/jacoco/jacoco.csv`: cobertura por clase.
-- `target/tutor-api-0.0.1-SNAPSHOT.jar`: aplicación empaquetada.
+## Verificación
 
-La suite cubre registro, roles, hashes BCrypt, login, expiración, edición de perfil, duplicados, cambio y recuperación de contraseña, revocación de sesiones, validaciones HTTP, perfiles y asignaciones. Ver [docs/RESULTADOS_PRUEBAS.md](docs/RESULTADOS_PRUEBAS.md) para los resultados de la entrega.
+Las pruebas unitarias cubren el cálculo del progreso y los estados de entrega; las instrumentadas cubren la entrada a la guía, su detalle, los hitos y la conservación del borrador al recrear la actividad. Cámara, galería y entrega real de notificaciones requieren comprobación adicional en teléfono físico. La cuadrícula y el ancho del contenido se adaptan con WindowSizeClass; queda pendiente validar exhaustivamente tablet y escalas de fuente grandes.
 
-Las pruebas unitarias usan Mockito; las de integración ejercitan controladores, validación, servicios, JPA y H2 mediante MockMvc. No equivalen a una prueba contra el SMTP del proveedor o contra Supabase en producción.
+## Icono de la aplicación
 
-## Autenticación
+El icono de lanzamiento utiliza el escudo original sobre verde institucional, con variantes adaptativas, redondas y de compatibilidad para Android 7. La capa monocromática utiliza un escudo con libro para los iconos temáticos del sistema. Los recursos pueden regenerarse con `java tools/GenerateLauncherIcons.java .`.
 
-```http
-Authorization: Bearer TOKEN_DEL_LOGIN
-```
+## Diseño Ruta de titulación
 
-El token es **opaco, generado con UUID; no es JWT**. Las sesiones duran dos horas, permanecen en memoria y se pierden al reiniciar. Este diseño está pensado para una instancia del backend; varias instancias requerirían un almacén de sesiones compartido.
+El inicio implementa la propuesta visual de Ruta: fondo claro, cabecera verde oscuro con escudo y decoración vegetal, títulos serif, acentos dorados, una acción principal y una línea vertical de etapas. Los valores proceden del perfil, los borradores y las fechas guardadas; no se precargan ejemplos de progreso ni entregas.
 
-Las contraseñas se guardan como hashes BCrypt. No aparecen en respuestas. Se permiten entre 8 y 64 caracteres y hasta 72 bytes UTF-8, límite de BCrypt; no se recortan los espacios de la contraseña.
+Las etapas agrupan ocho apartados: problema/delimitación, objetivos/preguntas/justificación, marco conceptual, metodología y resultados. Al pulsar una etapa se abre y se desplaza al apartado pendiente. El menú de la cabecera conserva el acceso a perfil y módulos secundarios.
 
-## Registro y login
+Los seis apartados originales permanecen guardados. Si estaban completos, representan el 75 % de los ocho apartados actuales y la ruta continúa en metodología. El estado de completitud registrado por el estudiante no equivale a aprobación docente.
 
-### Crear cuenta
+## Dos perfiles de prueba asociados
 
-`POST /api/auth/registro` → **201**
+- **Estudiante de prueba 1**: `estudiante1@esucar.example`.
+- **Profesor de prueba 1**: `profesor1@esucar.example`.
 
-```json
-{
-  "nombre": "Ana Farmer",
-  "correo": "ana@profesor.esucar.cl",
-  "password": "ClaveDemo123"
-}
-```
+El estudiante está asignado exclusivamente a ese profesor. El botón **Cambiar de perfil** está en ambas cabeceras, las pantallas internas y el menú. El cambio vuelve al inicio del rol seleccionado y conserva los cambios guardados. Las identidades de prueba y su asociación son fijas; la foto y asignatura se guardan separadas para cada perfil.
 
-Dominios admitidos: `@alumno.esucar.cl` → `ESTUDIANTE`; `@profesor.esucar.cl` → `PROFESOR`. Se valida el formato/dominio, no la existencia institucional del buzón. No se puede registrar un correo repetido (**409**). Crear la cuenta no inicia sesión automáticamente.
+La primera apertura selecciona el estudiante; las posteriores recuerdan el último perfil. Es una demostración local sin contraseña. El registro personal anterior se conserva como respaldo y sus borradores se copian una sola vez al estudiante de prueba.
 
-### Iniciar sesión
+### Probar una revisión
 
-`POST /api/auth/login` → **200**
+1. Como estudiante, completar y guardar los apartados de un hito (mínimo 20 caracteres cada uno).
+2. En Mis avances, pulsar **Enviar al profesor**. Se guarda una copia de la versión enviada.
+3. Pulsar **Cambiar de perfil** y elegir Profesor de prueba 1.
+4. Abrir las entregas del estudiante, leer la versión enviada y aprobarla o solicitar correcciones con una observación.
+5. Volver al estudiante para ver el estado y la retroalimentación. Enviar una nueva versión inicia una nueva revisión.
 
-```json
-{"correo":"ana@profesor.esucar.cl","password":"ClaveDemo123"}
-```
+Las ediciones posteriores del borrador no alteran la copia enviada. El profesor no modifica borradores del alumno y el alumno no puede asignarse aprobaciones. El ViewModel comprueba estas operaciones, además de separar sus pantallas. Son permisos de una demostración en un solo dispositivo; no equivalen a autenticación remota.
 
-```json
-{
-  "token": "UUID_GENERADO",
-  "usuario": {
-    "id": 1,
-    "nombre": "Ana Farmer",
-    "correo": "ana@profesor.esucar.cl",
-    "rol": "PROFESOR"
-  }
-}
-```
+## Rediseño — Paso 1: Room, login y trabajos en grupo
 
-Credenciales incorrectas → **401** con el mismo mensaje para correo inexistente o contraseña incorrecta.
+- **Base de datos local con Room** (`data/local`): tablas `usuarios`, `trabajos` e `integrantes` (tabla intermedia: un trabajo puede tener uno o más estudiantes y un profesor guía). Los id son UUID para facilitar una futura sincronización con la nube.
+- **Repositorios como interfaces** (`data/repository`): `AuthRepository` y `TrabajoRepository`, implementados hoy con Room (`RoomAuthRepository`, `RoomTrabajoRepository`). `data/Dependencias.kt` decide qué implementación se usa.
+- **Login y registro** con rol (estudiante o profesor guía) y grado. Contraseñas guardadas con sal + SHA-256 (`utils/Seguridad.kt`). La sesión se recuerda con DataStore (`SesionStore`).
+- **Mis trabajos**: el estudiante crea un trabajo eligiendo su etapa (Anteproyecto, Primera etapa, Etapa final con defensa) y obtiene un código `ESU-XXXX`. Compañeros y profesor guía se unen con ese código.
+- **Validaciones centralizadas** en `utils/Validadores.kt`, usadas por `AuthViewModel` y `TrabajoViewModel`; las pantallas solo muestran el error (ícono, mensaje animado y sacudida del campo).
+- Reglas: máximo 4 estudiantes y 1 profesor por trabajo (`ReglasTrabajo`), un trabajo por estudiante en cada etapa, solo estudiantes crean trabajos.
+- Al entrar a un trabajo se abre por ahora la app anterior; sus pantallas se rediseñan en los pasos siguientes. Las pruebas instrumentadas antiguas quedan en pausa (`@Ignore`) hasta entonces. Pruebas nuevas: `ValidadoresTest`.
 
-## Editar perfil de cuenta
+## Rediseño — Paso 2: Asignaturas, versiones, comentarios e historial
 
-`GET /api/usuarios/mi-perfil` y `GET /api/auth/yo` devuelven la cuenta conectada.
+- **Asignaturas** (reemplaza "Mis trabajos"): desplegables **Programa** (Perfeccionamiento) y **Asignatura** (Trabajo de Anteproyecto, Trabajo de Título I, Trabajo de Título II). Muestra el trabajo del usuario en esa asignatura.
+- **Crear trabajo**: nombre **provisorio o final**, editable después desde el detalle.
+- **Código para compartir** con el menú de Android (WhatsApp, correo…) o copiar. Es el mismo código para compañeros y profesor guía; los permisos dependen del rol (`Permisos`): estudiantes editan y suben versiones, el profesor guía solo ve y comenta.
+- **Detalle del trabajo** con modo *Solo ver* y modo *Editar / nueva versión*.
+- **Versiones del documento**: el estudiante sube su avance en un solo archivo Word o PDF (máx. 20 MB). Cada subida es una versión nueva; las anteriores se conservan. Se abren en modo lectura con la app del teléfono.
+- **Comentarios** por versión (profesor y estudiantes).
+- **Historial de modificaciones**: quién creó el trabajo, cambió el nombre, se unió, subió una versión o comentó, con fecha y hora.
+- Base de datos versión 2 (tablas `versiones`, `comentarios`, `historial`). Al actualizar desde el paso 1 la base local se recrea.
 
-`PUT /api/usuarios/mi-perfil` → **200**. Requiere Bearer:
+## Rediseño — Paso 3: cuadernos, docentes, observaciones y nota
 
-```json
-{"nombre":"Ana Farmer Actualizada","correo":"ana.nueva@profesor.esucar.cl"}
-```
-
-- `nombre`: obligatorio, no vacío, hasta 150 caracteres.
-- `correo`: opcional; si se omite o se envía `null`, conserva el actual. Si se envía, debe pertenecer al mismo rol y admitir hasta 250 caracteres.
-- El ID y el rol se conservan; no son campos editables.
-- Correo duplicado → **409**; cambio de dominio a otro rol → **400**.
-- Cambiar correo revoca todas las sesiones. La respuesta 200 contiene el correo nuevo y el frontend debe solicitar un nuevo login.
-- Las especialidades y cupos se editan por su endpoint independiente: `PUT /api/profesores/mi-perfil`.
-
-## Cambiar contraseña con sesión
-
-`PUT /api/auth/password` → **200**. Requiere Bearer:
-
-```json
-{"passwordActual":"ClaveDemo123","passwordNueva":"NuevaClave456"}
-```
-
-```json
-{"mensaje":"Contraseña actualizada. Inicia sesión nuevamente"}
-```
-
-Contraseña actual incorrecta o reutilización de la misma clave → **400**. Al cambiarla se guarda otro hash BCrypt y se revocan todas las sesiones. Ningún endpoint devuelve hashes ni contraseñas.
-
-
-## Recuperación simulada por defecto
-
-Este proyecto usa cuentas ficticias. La recuperación devuelve un código válido en la propia API para que Android lo muestre. **No hace falta activar `demo`, configurar SMTP ni acceder a los dominios.**
-
-### 1. Pedir código
-
-`POST /api/auth/recuperar-password`, sin Authorization:
-
-```json
-{"correo":"ana@profesor.esucar.cl"}
-```
-
-Para una cuenta registrada responde **200**:
-
-```json
-{
-  "mensaje": "SIMULACIÓN: usa el código de prueba mostrado en la app",
-  "codigoSimulado": "CODIGO_ALEATORIO_DE_43_CARACTERES",
-  "venceEn": "2026-12-14T19:00:00Z"
-}
-```
-
-La app muestra `codigoSimulado` con el título **Código de prueba** y un botón **Copiar**, o lo precarga en el formulario. No se genera ni se hardcodea el código en Android.
-
-El código dura 15 minutos y se consume al usarlo. Hay un plazo de 60 segundos entre reenvíos. Una solicitud repetida dentro de ese plazo puede responder solo `mensaje`: conservar el primer código o esperar para pedir otro. Una cuenta no registrada tampoco genera código.
-
-En memoria solo se guarda SHA-256 del código. Los códigos se pierden al reiniciar y quedan invalidados si cambia previamente el correo o la contraseña de la cuenta.
-
-### 2. Confirmar código y clave nueva
-
-`POST /api/auth/restablecer-password`, sin Authorization:
-
-```json
-{"token":"CODIGO_SIMULADO_RECIBIDO","passwordNueva":"NuevaClave456"}
-```
-
-Aquí `token` es el código de recuperación, no el Bearer del login. Un éxito devuelve **200**, guarda el nuevo hash BCrypt y revoca las sesiones. Android debe volver al login. Código vencido, usado o inválido → **400**.
-
-Esta es una simulación académica: mostrar el código no comprueba la identidad del solicitante. Las cuentas deben ser ficticias. El resto del sistema (registro, login, roles, profesores, cupos y asignaciones) funciona igual.
-
-### Alternativa opcional: correo SMTP
-
-El transporte SMTP se conserva por si se necesita más adelante, pero está fuera del flujo por defecto. Para usarlo explícitamente:
-
-```text
-PASSWORD_RESET_DELIVERY=smtp
-MAIL_ENABLED=true
-MAIL_FROM=REMITENTE_AUTORIZADO
-MAIL_HOST=HOST_SMTP
-MAIL_PORT=587
-MAIL_SMTP_AUTH=true
-MAIL_STARTTLS=true
-MAIL_USERNAME=USUARIO_SMTP
-MAIL_PASSWORD=CLAVE_SMTP
-```
-
-En SMTP no se devuelve `codigoSimulado`; se envía por correo y se responde un mensaje genérico. Si falta configuración, responde 503. Se requieren destinatarios accesibles o un buzón local de pruebas. No se comprobó un proveedor SMTP real en esta entrega.
-
-## Cerrar sesión
-
-`POST /api/auth/logout`, sin cuerpo, con Bearer → **200**:
-
-```json
-{"mensaje":"Sesión cerrada"}
-```
-
-Revoca solamente el token enviado. El cambio/restablecimiento de clave y el cambio de correo revocan todas las sesiones de la cuenta.
-
-## Profesores y asignaciones existentes
-
-| Método | Ruta | Uso |
-|---|---|---|
-| GET | `/api/temas` | Temas admitidos |
-| GET | `/api/profesores` | Profesores configurados |
-| PUT | `/api/profesores/mi-perfil` | Tres especialidades distintas y cupos; solo profesor con Bearer |
-| GET | `/api/coincidencias?tema=...&excluidos=1,2` | Coincidencias ordenadas; excluye profesores sin cupos |
-| POST | `/api/asignaciones` | Aceptar profesor; alumno con Bearer; cuerpo `profesorId`, `tema` |
-| GET | `/api/asignaciones/mi-profesor` | Consultar asignación del alumno |
-
-Afinidad: principal 100, secundaria 75, terciaria 50 y general 25 puntos. No es una probabilidad estadística. La aceptación guarda la relación y descuenta un cupo en una transacción con bloqueo de escritura. Un alumno ya asignado o un profesor sin cupos produce **409**.
-
-## Errores para el frontend
-
-```json
-{
-  "status": 400,
-  "mensaje": "Revisa los campos enviados",
-  "campos": {"nombre":"El nombre es obligatorio"}
-}
-```
-
-| Estado | Acción de la app |
-|---|---|
-| 400 | Mostrar `mensaje` y errores de `campos` |
-| 401 | Credenciales/sesión inválidas; pedir login si era una operación protegida |
-| 403 | No tiene el rol permitido |
-| 404 | Recurso inexistente; en mi-profesor también significa aún no asignado |
-| 409 | Correo/asignación duplicados o cupos agotados |
-| 503 | Solo si se seleccionó SMTP y no se configuró |
-
-Las excepciones de negocio y validación usan ese formato. Otros errores no controlados pueden usar la respuesta estándar de Spring: el frontend debe tener un mensaje de respaldo.
-
-## Arquitectura
-
-```mermaid
-flowchart LR
-    A[Android] --> B[Controller + DTO validado]
-    B --> C[Service]
-    C --> D[Repository JPA]
-    D --> E[(PostgreSQL)]
-    C --> F[Sesiones y códigos temporales]
-    C --> G[SMTP]
-```
-
-`Usuario` guarda nombre, correo, hash y rol. `PerfilProfesor` usa la misma cuenta como clave. `Asignacion` relaciona un alumno y un profesor. Los DTO de respuesta excluyen los hashes. `Clock` y el transporte de correo son dependencias reemplazables para probar vencimientos y entregas sin esperar ni enviar mensajes.
-
-## Publicación
-
-Construcción: `./mvnw clean package`. Ejecución: `java -jar target/tutor-api-0.0.1-SNAPSHOT.jar`. Render puede suministrar `PORT`; configura también las variables DB y SMTP. La app Android debe utilizar la URL HTTPS del backend, nunca las credenciales PostgreSQL.
-
-En emulador Android Studio, el servidor local del computador se consulta con `http://10.0.2.2:8080/`; en teléfono usa la IP del computador o la URL HTTPS desplegada.
-
-No se configuró ni verificó un SMTP real en esta entrega y no se modificaron datos de Supabase. Las sesiones/códigos siguen en memoria; para varias instancias o revocación duradera se necesita un almacén compartido. Este backend todavía no sincroniza borradores, hitos ni revisiones académicas de la app anterior.
-
-## Referencias
-
-- [Correo en Spring Boot](https://docs.spring.io/spring-boot/reference/io/email.html).
-- [MockMvc](https://docs.spring.io/spring-framework/reference/testing/mockmvc.html).
-- [Mailpit en Docker](https://mailpit.axllent.org/docs/install/docker/).
-
-## Swagger / OpenAPI
-
-- Interfaz local: http://localhost:8080/swagger-ui/index.html
-- Contrato JSON: http://localhost:8080/v3/api-docs
-- En Render: usar el dominio del backend con las mismas rutas.
-
-1. Reiniciar el backend actualizado.
-2. Abrir Swagger y ejecutar POST /api/auth/login con una cuenta registrada.
-3. Copiar el campo token de la respuesta.
-4. Pulsar Authorize y pegar solo el token, sin escribir Bearer.
-5. Probar las rutas protegidas con Try it out / Execute.
-
-El token es opaco, no JWT. Registro, login y recuperación no requieren Authorize.
-Cambiar contraseña o correo revoca la sesión: volver a iniciar sesión y actualizar Authorize.
-La documentación se genera con springdoc-openapi 2.8.6 para Spring Boot 3.4.5.
-
-## Desplegar en Render
-
-El Dockerfile compila con Java 17, ejecuta las pruebas y genera la imagen de ejecución.
-La conexión PostgreSQL se configura al arrancar; no se incorporan credenciales a la imagen.
-
-1. Subir Dockerfile, .dockerignore y render.yaml al repositorio.
-2. En Render crear Web Service desde este repo (rama master), runtime Docker, plan Free.
-3. Root Directory vacío, Dockerfile Path ./Dockerfile, Health Check Path /api/estado.
-4. Configurar DB_URL (JDBC del session pooler de Supabase, con sslmode=require), DB_USER y DB_PASSWORD.
-5. PASSWORD_RESET_DELIVERY=simulation. No hace falta configurar perfiles ni correo.
-6. Render entrega PORT automáticamente; application.properties ya usa esa variable.
-7. Desplegar y comprobar /api/estado y /swagger-ui/index.html en la URL asignada.
-
-Alternativa: crear Blueprint usando render.yaml y completar las tres variables de base de datos.
-No subir contraseñas al repositorio.
+- **Sin "crear trabajo"**: al elegir el programa, cada estudiante recibe **3 cuadernos** (Trabajo de Anteproyecto, Trabajo de Título I y Trabajo de Título II). Quedan como registro, con nota y observaciones.
+- **Docentes**: rol *Docente*. Se cargan docentes de demostración (Profesor 1 a 5, correo `profesorN@esucar.cl`, contraseña `Esucar2026`).
+  - **Profesor de la asignatura**: asignado por defecto en cada cuaderno (`DocentesDemo`).
+  - **Profesor guía**: solo en Título I y II; el grupo lo elige de la lista.
+- **Trabajo en grupo**: un estudiante ingresa el código del cuaderno de su compañero; su cuaderno vacío de esa asignatura se reemplaza por el del grupo.
+- **Cuaderno** (botón formal "Ingresar al anteproyecto" / "Ingresar al proyecto de título"):
+  1. Datos, nombre provisorio o final, y docentes.
+  2. **Adjunta tu anteproyecto / informe de avance / tesis** (Word o PDF, por versiones) y **Enviar a evaluación**.
+  3. **Apartados** con *Qué debes hacer*, *Preguntas frecuentes* (Guía metodológica ESUCAR), *Bibliografía recomendada* (programas oficiales) y *Observaciones del profesor* con ubicación (página, párrafo, frase) y tipo (bien logrado, corregir, redacción, falta citar, eliminar). El estudiante marca cada observación como corregida.
+  4. **Evaluación**: el profesor guía (Título I y II) o el profesor de la asignatura (Anteproyecto) registra la nota 1,0–7,0 con comentario, o devuelve el cuaderno para corregir.
+  5. Grupo, código para compañeros e historial.
+- Estados: En desarrollo → Enviado a evaluación → Evaluado (solo lectura).
+- Base de datos versión 3. Las pantallas antiguas "Mi anteproyecto" y "Mis avances" redirigen a los cuadernos.
