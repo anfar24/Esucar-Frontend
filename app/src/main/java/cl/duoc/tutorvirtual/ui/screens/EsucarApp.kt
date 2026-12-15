@@ -73,10 +73,15 @@ private val destinations = listOf("inicio" to "Ruta", "tutor" to "Tutor", "bibli
     val nav = rememberNavController()
     val drawer = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+    val profesorVm: ProfesorGuiaViewModel = viewModel()
+    val profesorEstado by profesorVm.estado.collectAsState()
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route?.substringBefore("?") ?: "bienvenida"
     fun go(r: String) { nav.navigate(r) { launchSingleTop = true } }
     if (!state.loaded) { WelcomeScreen(state = state, onStart = {}); return }
+    LaunchedEffect(remoteUsuario?.id) {
+        if (remoteUsuario?.esEstudiante == true) profesorVm.cargar(true)
+    }
     var showProfiles by rememberSaveable { mutableStateOf(false) }
     var displayedProfile by rememberSaveable { mutableStateOf(state.activeProfileId) }
     LaunchedEffect(state.activeProfileId) {
@@ -116,6 +121,23 @@ private val destinations = listOf("inicio" to "Ruta", "tutor" to "Tutor", "bibli
                             Spacer(Modifier.height(18.dp))
                             Text(state.value("name").ifBlank { "Usuario ESUCAR" }, color = TarjetaBlanca, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                             Text(if (state.isTeacher) "Perfil docente" else "Estudiante", color = TarjetaBlanca.copy(alpha = .78f), style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                    if (!state.isTeacher && profesorEstado.miProfesor != null) {
+                        val asignacion = profesorEstado.miProfesor!!
+                        Card(
+                            onClick = { scope.launch { drawer.close() }; onAsignacion() },
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp).fillMaxWidth(),
+                            shape = RoundedCornerShape(18.dp),
+                            colors = CardDefaults.cardColors(containerColor = CarabinerosVerdeClaro.copy(alpha = .72f)),
+                            border = BorderStroke(1.dp, EsucarDorado.copy(alpha = .8f))
+                        ) {
+                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text("Profesor guía asignado", color = CarabinerosVerde, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
+                                Text(asignacion.nombreProfesor, color = RouteForest, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                                Text("Especialidad: ${asignacion.tema}", color = RouteForest, style = MaterialTheme.typography.bodyMedium)
+                                Text("Ver detalles →", color = CarabinerosVerde, style = MaterialTheme.typography.labelMedium)
+                            }
                         }
                     }
                     Spacer(Modifier.height(14.dp))
