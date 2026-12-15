@@ -7,7 +7,9 @@ package cl.duoc.tutorvirtual.data.model
  */
 enum class Rol(val etiqueta: String) {
     ESTUDIANTE("Estudiante"),
-    DOCENTE("Docente")
+    DOCENTE("Profesor de asignatura"),
+    AYUDANTE("Profesor ayudante"),
+    COORDINADOR("Coordinador académico")
 }
 
 /** Grados que cursan el programa en ESUCAR (solo aplica a estudiantes). */
@@ -22,7 +24,7 @@ data class Usuario(
     val grado: String?
 ) {
     val esEstudiante: Boolean get() = rol == Rol.ESTUDIANTE
-    val esDocente: Boolean get() = rol == Rol.DOCENTE
+    val esDocente: Boolean get() = rol == Rol.DOCENTE || rol == Rol.AYUDANTE
 }
 
 /** Datos que llegan desde el formulario de registro. */

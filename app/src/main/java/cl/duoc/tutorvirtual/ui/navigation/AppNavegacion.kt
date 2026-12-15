@@ -88,7 +88,11 @@ private fun NavegacionAcceso(authVm: AuthViewModel) {
         popExitTransition = { slideOutHorizontally { it / 3 } + fadeOut() }
     ) {
         composable(Rutas.LOGIN) {
-            LoginScreen(authVm, onIrARegistro = { nav.navigate(Rutas.REGISTRO) })
+            LoginScreen(authVm, onIrARegistro = { nav.navigate(Rutas.REGISTRO) }, onRecuperar = { nav.navigate("recuperar") })
+        }
+        composable("recuperar") {
+            val cuenta: cl.duoc.tutorvirtual.viewmodel.CuentaViewModel = viewModel()
+            cl.duoc.tutorvirtual.ui.screens.auth.RecuperarCuentaScreen(cuenta) { nav.popBackStack() }
         }
         composable(Rutas.REGISTRO) {
             RegistroScreen(authVm, onVolverALogin = { nav.popBackStack() })
@@ -103,12 +107,18 @@ private fun NavegacionApp(usuario: Usuario, onCerrarSesion: () -> Unit) {
 
     NavHost(
         navController = nav,
-        startDestination = Rutas.ASIGNATURAS,
+        startDestination = "panel",
         enterTransition = { slideInHorizontally { it / 3 } + fadeIn() },
         exitTransition = { fadeOut() },
         popEnterTransition = { fadeIn() },
         popExitTransition = { slideOutHorizontally { it / 3 } + fadeOut() }
     ) {
+        composable("panel") {
+            cl.duoc.tutorvirtual.ui.screens.PanelAcademico(usuario,
+                onBorradores={nav.navigate(Rutas.ASIGNATURAS)},
+                onBiblioteca={nav.navigate(Rutas.CITA_APA)},
+                onHerramientas={nav.navigate(Rutas.HERRAMIENTAS)},onSalir=onCerrarSesion)
+        }
         composable(Rutas.ASIGNATURAS) {
             AsignaturasScreen(
                 usuario = usuario,

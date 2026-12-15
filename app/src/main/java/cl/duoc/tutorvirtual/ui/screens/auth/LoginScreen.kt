@@ -24,7 +24,7 @@ import cl.duoc.tutorvirtual.viewmodel.AuthViewModel
 import cl.duoc.tutorvirtual.viewmodel.CampoLogin
 
 @Composable
-fun LoginScreen(vm: AuthViewModel, onIrARegistro: () -> Unit) {
+fun LoginScreen(vm: AuthViewModel, onIrARegistro: () -> Unit, onRecuperar: () -> Unit = {}) {
     val estado by vm.login.collectAsState()
 
     PlantillaAcceso(titulo = "Tutor Virtual ESUCAR", subtitulo = "Trabajo de Título · Inicia sesión") {
@@ -43,6 +43,8 @@ fun LoginScreen(vm: AuthViewModel, onIrARegistro: () -> Unit) {
             tipoTeclado = KeyboardType.Password,
             esContrasena = true
         )
+
+        TextButton(onClick=onRecuperar) { Text("Olvidé mi contraseña") }
 
         Aviso(estado.mensaje, esError = true)
 

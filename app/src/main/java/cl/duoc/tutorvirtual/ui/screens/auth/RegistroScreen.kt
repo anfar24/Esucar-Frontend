@@ -48,7 +48,7 @@ fun RegistroScreen(vm: AuthViewModel, onVolverALogin: () -> Unit) {
         )
         SelectorOpciones(
             titulo = "Soy",
-            opciones = Rol.entries,
+            opciones = listOf(Rol.ESTUDIANTE, Rol.DOCENTE),
             seleccionada = estado.rol,
             texto = { it.etiqueta },
             onSeleccion = vm::onRol,

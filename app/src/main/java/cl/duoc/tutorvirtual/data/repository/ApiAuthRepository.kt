@@ -13,6 +13,8 @@ import cl.duoc.tutorvirtual.data.remote.RetrofitClient
 import cl.duoc.tutorvirtual.data.remote.UsuarioResponse
 import cl.duoc.tutorvirtual.utils.Seguridad
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.tasks.await
 import retrofit2.HttpException
 import java.io.IOException
 
@@ -51,17 +53,30 @@ class ApiAuthRepository(
             sesion.guardarToken(respuesta.token)
             Resultado.Exito(guardarCopiaLocal(respuesta.usuario, contrasena, null))
         } catch (e: HttpException) {
-            if (e.code() == 401) {
-                local.iniciarSesion(correoLimpio, contrasena)
-            } else {
-                Resultado.Error(mensajeError(e.code()))
-            }
+            Resultado.Error(mensajeError(e.code()))
         } catch (e: IOException) {
-            local.iniciarSesion(correoLimpio, contrasena)
+            Resultado.Error("Sin conexión. Los borradores se conservan, pero el acceso requiere el servidor.")
         }
     }
 
-    override suspend fun cerrarSesion() = local.cerrarSesion()
+    override suspend fun cerrarSesion() {
+        try {
+            val token = sesion.token.first()
+            if (token != null) {
+                kotlinx.coroutines.withTimeoutOrNull(5000) {
+                    try {
+                        val dispositivo=com.google.firebase.messaging.FirebaseMessaging.getInstance().token.await()
+                        RetrofitClient.api.quitarDispositivo("Bearer $token",cl.duoc.tutorvirtual.data.remote.DispositivoRequest(dispositivo))
+                        com.google.firebase.messaging.FirebaseMessaging.getInstance().deleteToken().await()
+                    } catch(e:kotlinx.coroutines.CancellationException){throw e} catch(_:Exception){}
+                }
+                RetrofitClient.api.logout("Bearer $token")
+            }
+        } catch (_: IOException) {
+            // La sesión local se limpia igualmente; el token remoto vence por tiempo.
+        } catch (_: HttpException) {
+        } finally { local.cerrarSesion() }
+    }
 
     override suspend fun asegurarDocentesDemo() = local.asegurarDocentesDemo()
 
@@ -72,9 +87,15 @@ class ApiAuthRepository(
             id = existente?.id ?: remoto.id.toString(),
             nombre = remoto.nombre,
             correo = remoto.correo,
-            rol = if (remoto.rol == "PROFESOR") Rol.DOCENTE.name else Rol.ESTUDIANTE.name,
+            rol = when (remoto.rol) {
+                "PROFESOR" -> Rol.DOCENTE.name
+                "AYUDANTE" -> Rol.AYUDANTE.name
+                "COORDINADOR" -> Rol.COORDINADOR.name
+                "ESTUDIANTE" -> Rol.ESTUDIANTE.name
+                else -> throw IOException("Rol no reconocido por la app")
+            },
             grado = grado ?: existente?.grado,
-            hashContrasena = Seguridad.hashContrasena(contrasena, sal),
+            hashContrasena = "AUTENTICACION_REMOTA",
             sal = sal,
             creadoEn = existente?.creadoEn ?: System.currentTimeMillis()
         )

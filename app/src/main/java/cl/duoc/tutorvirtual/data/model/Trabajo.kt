@@ -125,6 +125,8 @@ object Permisos {
 
     fun descripcion(rol: Rol): String = when (rol) {
         Rol.ESTUDIANTE -> "Puede editar y subir versiones"
-        Rol.DOCENTE -> "Solo puede ver, observar y evaluar"
+        Rol.DOCENTE -> "Revisa y evalúa sus trabajos asignados"
+        Rol.AYUDANTE -> "Observa sus trabajos de apoyo, sin aprobación final"
+        Rol.COORDINADOR -> "Administra las asignaciones y el personal académico"
     }
 }

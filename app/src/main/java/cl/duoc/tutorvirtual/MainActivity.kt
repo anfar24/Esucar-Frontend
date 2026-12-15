@@ -10,6 +10,7 @@ import cl.duoc.tutorvirtual.ui.theme.TutorVirtualESUCARTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        cl.duoc.tutorvirtual.push.CanalAcademico.crear(this)
         setContent { TutorVirtualESUCARTheme(darkTheme = false) { TutorVirtualApp() } }
     }
 }
