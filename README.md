@@ -1,8 +1,21 @@
-# Tutor Virtual ESUCAR — Versión 3 Ana Farmer y Hugo León. Profesor Juan Azocar sección 
+# Tutor Virtual ESUCAR — Versión 0.3.0
+
+Ana Farmer y Hugo León · Profesor Juan Guillermo Azócar · Sede Plaza Vespucio
 
 Proyecto nuevo a partir de la versión 2 (repositorio `ana-farmer/ESUCAR`). Se instala junto a las versiones anteriores porque usa otro identificador (`cl.duoc.tutorvirtual.v3`) y aparece en el teléfono como **Tutor ESUCAR v3**.
 
-Aplicación Android académica con Kotlin, Jetpack Compose y Material 3. Conserva la paleta institucional del proyecto: verde `#007328`, verde claro `#DCE1D6`, dorado `#C5A059` y fondo `#F6FBF3`.
+Aplicación Android académica con Kotlin, Jetpack Compose y Material 3. Conserva la paleta institucional del proyecto: verde `#007328`, verde claro `#DCE1D6`, dorado `#C5A059` y fondo `#F6FBF3`. Se conecta al backend Spring Boot desplegado en Railway.
+
+## Cambios de la versión 0.3.0
+
+- Login y registro remoto con dominios `@alumno.esucar.cl` y `@profesor.esucar.cl`.
+- Cuenta editable, cambio y recuperación simulada de contraseña con código visible en la app.
+- Panel diferenciado para estudiante, profesor de asignatura, profesor ayudante y coordinador.
+- Entregas, revisiones, correcciones y avisos sincronizados con el backend.
+- Selección de profesor con coincidencias 100%, 75%, 50% y navegación anterior/siguiente antes de confirmar.
+- Panel del coordinador para consultar asignaciones, reasignar estudiantes y crear docentes.
+- Registro de dispositivos y notificaciones push mediante Firebase Cloud Messaging.
+- Borradores y contenidos educativos locales conservados para uso sin conexión.
 
 ## Funciones
 
