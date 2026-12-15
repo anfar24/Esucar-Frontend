@@ -107,7 +107,9 @@ private fun NavegacionApp(usuario: Usuario, onCerrarSesion: () -> Unit) {
 
     NavHost(
         navController = nav,
-        startDestination = "panel",
+        // El estudiante conserva la experiencia visual de la versión base;
+        // los perfiles docentes usan el panel académico remoto.
+        startDestination = if (!usuario.esEstudiante) "panel" else Rutas.ASIGNATURAS,
         enterTransition = { slideInHorizontally { it / 3 } + fadeIn() },
         exitTransition = { fadeOut() },
         popEnterTransition = { fadeIn() },
