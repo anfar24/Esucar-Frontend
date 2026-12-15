@@ -318,7 +318,7 @@ No se configuró ni verificó un SMTP real en esta entrega y no se modificaron d
 
 El token es opaco, no JWT. Registro, login y recuperación no requieren Authorize.
 Cambiar contraseña o correo revoca la sesión: volver a iniciar sesión y actualizar Authorize.
-La documentación se genera con springdoc-openapi 3.0.0 para Spring Boot 4.
+La documentación se genera con springdoc-openapi 2.8.6 para Spring Boot 3.4.5.
 
 ## Desplegar en Render
 
