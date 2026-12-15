@@ -162,6 +162,7 @@ private fun NavegacionApp(usuario: Usuario, onCerrarSesion: () -> Unit) {
                 onCambiarTrabajo = { nav.popBackStack(Rutas.ASIGNATURAS, inclusive = false) },
                 onAsignacion = { nav.navigate(Rutas.PROFESOR_GUIA) },
                 onEnviarProfesor = { nav.popBackStack(Rutas.ASIGNATURAS, inclusive = false) },
+                onEntregasRemotas = { nav.navigate("panel") { launchSingleTop = true } },
                 onCerrarSesion = onCerrarSesion
             )
         }

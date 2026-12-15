@@ -64,6 +64,7 @@ private val destinations = listOf("inicio" to "Ruta", "tutor" to "Tutor", "bibli
     onCambiarTrabajo: () -> Unit = {},
     onAsignacion: () -> Unit = {},
     onEnviarProfesor: () -> Unit = {},
+    onEntregasRemotas: () -> Unit = {},
     onCerrarSesion: () -> Unit = {}
 ) {
     val rawState by vm.state.collectAsState()
@@ -160,6 +161,7 @@ private val destinations = listOf("inicio" to "Ruta", "tutor" to "Tutor", "bibli
                     HorizontalDivider(Modifier.padding(horizontal = 22.dp, vertical = 12.dp), color = EsucarDorado.copy(alpha = .55f))
                     NavigationDrawerItem(icon = { Icon(painterResource(R.drawable.ic_person), null) }, label = { Text("Mi perfil") }, selected = route == "perfil", onClick = { go("perfil"); scope.launch { drawer.close() } }, modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp))
                     NavigationDrawerItem(icon = { Icon(painterResource(R.drawable.ic_books), null) }, label = { Text("Asignaturas") }, selected = false, onClick = { scope.launch { drawer.close() }; onCambiarTrabajo() }, modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp))
+                    if (!state.isTeacher) NavigationDrawerItem(icon = { Icon(painterResource(R.drawable.ic_edit), null) }, label = { Text("Entregas y avisos") }, selected = false, onClick = { scope.launch { drawer.close() }; onEntregasRemotas() }, modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp))
                     if (!state.isTeacher) NavigationDrawerItem(icon = { Icon(painterResource(R.drawable.ic_crest), null) }, label = { Text("Elegir profesor") }, selected = false, onClick = { scope.launch { drawer.close() }; onAsignacion() }, modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp))
                     TextButton(onClick = { showProfiles = true }, modifier = Modifier.padding(horizontal = 18.dp)) { Text("Cambiar de perfil", color = CarabinerosVerde) }
                     NavigationDrawerItem(icon = { Icon(painterResource(R.drawable.ic_error), null) }, label = { Text("Cerrar sesión") }, selected = false, onClick = { scope.launch { drawer.close() }; onCerrarSesion() }, modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp), colors = NavigationDrawerItemDefaults.colors(unselectedTextColor = MaterialTheme.colorScheme.error, unselectedIconColor = MaterialTheme.colorScheme.error))
