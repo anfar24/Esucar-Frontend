@@ -19,3 +19,5 @@ local.properties
 
 # Android Studio
 .idea/
+# Firebase local: no publicar configuración ni credenciales
+app/google-services.json
