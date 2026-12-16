@@ -62,7 +62,16 @@ class AcademicoViewModel(application:Application):AndroidViewModel(application) 
     }
     private suspend fun refrescarAvisos() {
         val avisos = repo.api.avisos(repo.auth())
-        m.update { it.copy(avisos = avisos) }
+        val entregas = repo.api.entregas(repo.auth())
+        m.update { actual ->
+            if (actual.cargando) actual else actual.copy(
+                avisos = avisos,
+                entregas = entregas,
+                seleccionada = actual.seleccionada?.let { abierta ->
+                    entregas.find { it.id == abierta.id } ?: abierta
+                }
+            )
+        }
     }
     fun iniciarPollingAvisos() {
         avisosJob?.cancel()
@@ -97,7 +106,20 @@ class AcademicoViewModel(application:Application):AndroidViewModel(application) 
         tarea{val e=if(s.seleccionada==null)repo.crear(s.titulo.trim(),s.contenido) else repo.api.guardarEntrega(repo.auth(),s.seleccionada.id,BorradorRequest(s.titulo.trim(),s.contenido,s.seleccionada.version))
             m.update{it.copy(seleccionada=e,mensaje="Borrador guardado en el servidor")};refrescar()}}
     fun eliminar(e:EntregaRemota)=tarea{repo.api.borrarEntrega(repo.auth(),e.id);m.update{it.copy(seleccionada=null,mensaje="Borrador eliminado")};refrescar()}
-    fun enviar(e:EntregaRemota)=tarea{val nuevo=repo.api.enviarEntrega(repo.auth(),e.id);m.update{it.copy(seleccionada=nuevo,mensaje="Enviado a revisiÃ³n. El aviso quedÃ³ registrado para el profesor.")};refrescar()}
+    fun enviar(e:EntregaRemota) {
+        val actual = m.value.seleccionada ?: return
+        if (actual.id != e.id || actual.estado !in setOf("BORRADOR", "CORREGIR")) return
+        tarea {
+            val nuevo = repo.api.enviarEntrega(repo.auth(), actual.id)
+            m.update { estado ->
+                estado.copy(
+                    seleccionada = nuevo,
+                    entregas = estado.entregas.map { if (it.id == nuevo.id) nuevo else it },
+                    mensaje = "Documento enviado al profesor. Pendiente de revisión."
+                )
+            }
+        }
+    }
     fun revisar(e:EntregaRemota,aprobar:Boolean){val s=m.value;val error=ReglasAcademicas.revision(s.comentario,s.nota,aprobar);if(error!=null){fallo(error);return}
         tarea{val nuevo=repo.api.revisarEntrega(repo.auth(),e.id,RevisionRequest(s.comentario.trim(),if(aprobar)s.nota.replace(',','.').toDouble() else null,aprobar));m.update{it.copy(seleccionada=nuevo,mensaje="RevisiÃ³n guardada; alumno notificado.")};refrescar()}}
     fun adjuntar(uri:Uri){val e=m.value.seleccionada?:run{fallo("Guarda primero el borrador.");return}

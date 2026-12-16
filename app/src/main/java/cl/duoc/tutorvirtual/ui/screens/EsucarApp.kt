@@ -77,8 +77,13 @@ private val destinations = listOf("inicio" to "Ruta", "tutor" to "Tutor", "bibli
     val scope = rememberCoroutineScope()
     val profesorVm: ProfesorGuiaViewModel = viewModel()
     val profesorEstado by profesorVm.estado.collectAsState()
+    val academicoVm: AcademicoViewModel = viewModel(key = "ruta-academica")
+    val estadoAcademico by academicoVm.estado.collectAsState()
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route?.substringBefore("?") ?: "bienvenida"
+    LaunchedEffect(remoteUsuario?.id, route) {
+        if (remoteUsuario?.esEstudiante == true && route == "inicio") academicoVm.cargar("ESTUDIANTE")
+    }
     fun go(r: String) { nav.navigate(r) { launchSingleTop = true } }
     if (!state.loaded) { WelcomeScreen(state = state, onStart = {}); return }
     LaunchedEffect(remoteUsuario?.id) {
@@ -197,7 +202,9 @@ private val destinations = listOf("inicio" to "Ruta", "tutor" to "Tutor", "bibli
                 composable("bienvenida") { WelcomeScreen(state = state, onStart = { nav.navigate("inicio") { popUpTo("bienvenida") { inclusive = true }; launchSingleTop = true } }) }
                 composable("inicio") {
                     if (state.isTeacher) TeacherDashboard(state, { scope.launch { drawer.open() } }, { showProfiles = true }, ::go)
-                    else RutaScreen(state, ::go, onMenu = { scope.launch { drawer.open() } }, onSwitch = { showProfiles = true }, remoto = remoteUsuario != null, onEnviarProfesor = onEnviarProfesor)
+                    else RutaScreen(state, ::go, onMenu = { scope.launch { drawer.open() } }, onSwitch = { showProfiles = true }, remoto = remoteUsuario != null, onEnviarProfesor = onEnviarProfesor,
+                        entregaRevisada = estadoAcademico.entregas.filter { it.estado == "REVISADO" && it.nota != null }.maxByOrNull { it.actualizadoEn },
+                        onContinuarInvestigacion = onCambiarTrabajo)
                 }
                 composable("unidades") { Units { go("etapa/$it") } }
                 composable("etapa/{id}") { back -> Stage(back.arguments?.getString("id")?.toIntOrNull() ?: 1) }

@@ -39,7 +39,7 @@ internal val RoutePaper = Color(0xFFF7F8EF)
 private val RouteSoft = Color(0xFFDCE6CF)
 
 @Composable
-internal fun RutaScreen(state: TutorState, go: (String) -> Unit, onMenu: () -> Unit, onSwitch: () -> Unit, remoto: Boolean = false, onEnviarProfesor: () -> Unit = {}) {
+internal fun RutaScreen(state: TutorState, go: (String) -> Unit, onMenu: () -> Unit, onSwitch: () -> Unit, remoto: Boolean = false, onEnviarProfesor: () -> Unit = {}, entregaRevisada: cl.duoc.tutorvirtual.data.remote.EntregaRemota? = null, onContinuarInvestigacion: () -> Unit = {}) {
     val current = ResearchJourney.currentIndex(state.values)
     val stage = ResearchJourney.stages[current]
     val finished = ResearchJourney.stages.all { it.isComplete(state.values) }
@@ -47,7 +47,18 @@ internal fun RutaScreen(state: TutorState, go: (String) -> Unit, onMenu: () -> U
         JourneyHeader(name = state.profileName.ifBlank { "estudiante" }, onMenu = onMenu, onDeadline = { go("avances") }, roleLabel = if (remoto) "Estudiante" else "Estudiante · Modo de prueba", onSwitch = onSwitch)
         Column(Modifier.widthIn(max = 720.dp).fillMaxWidth().align(Alignment.CenterHorizontally)
             .padding(horizontal = 16.dp).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Surface(shape = RoundedCornerShape(16.dp), color = RoutePaper, border = BorderStroke(1.dp, EsucarDorado)) {
+            if (finished && entregaRevisada != null) {
+                Surface(shape = RoundedCornerShape(16.dp), color = RoutePaper, border = BorderStroke(1.dp, EsucarDorado)) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Anteproyecto revisado", fontWeight = FontWeight.Bold, color = RouteForest)
+                        Text("Nota ${String.format(Locale.forLanguageTag("es-CL"), "%.1f", entregaRevisada.nota)} · ${entregaRevisada.titulo}")
+                        entregaRevisada.correcciones?.takeIf { it.isNotBlank() }?.let { Text(it) }
+                        Button(onClick = onContinuarInvestigacion, modifier = Modifier.fillMaxWidth()) {
+                            Text("Continuar con la investigación")
+                        }
+                    }
+                }
+            } else Surface(shape = RoundedCornerShape(16.dp), color = RoutePaper, border = BorderStroke(1.dp, EsucarDorado)) {
                 Column {
                     Box(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(EsucarDorado, Color(0xFFE5D590))))
                         .padding(horizontal = 16.dp, vertical = 7.dp)) {

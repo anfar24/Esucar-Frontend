@@ -121,6 +121,13 @@ private fun NavegacionApp(usuario: Usuario, onCerrarSesion: () -> Unit) {
                 onBiblioteca={nav.navigate(Rutas.CITA_APA)},
                 onHerramientas={nav.navigate(Rutas.HERRAMIENTAS)},onSalir=onCerrarSesion)
         }
+        composable("panel-entrega") {
+            cl.duoc.tutorvirtual.ui.screens.PanelAcademico(usuario,
+                onBorradores={nav.navigate(Rutas.ASIGNATURAS)},
+                onBiblioteca={nav.navigate(Rutas.CITA_APA)},
+                onHerramientas={nav.navigate(Rutas.HERRAMIENTAS)},onSalir=onCerrarSesion,
+                initialSection="entregas")
+        }
         composable(Rutas.ASIGNATURAS) {
             AsignaturasScreen(
                 usuario = usuario,
@@ -159,9 +166,9 @@ private fun NavegacionApp(usuario: Usuario, onCerrarSesion: () -> Unit) {
         composable(Rutas.HERRAMIENTAS) {
             EsucarApp(
                 remoteUsuario = usuario,
-                onCambiarTrabajo = { nav.popBackStack(Rutas.ASIGNATURAS, inclusive = false) },
+                onCambiarTrabajo = { nav.navigate(Rutas.ASIGNATURAS) { launchSingleTop = true } },
                 onAsignacion = { nav.navigate(Rutas.PROFESOR_GUIA) },
-                onEnviarProfesor = { nav.popBackStack(Rutas.ASIGNATURAS, inclusive = false) },
+                onEnviarProfesor = { nav.navigate("panel-entrega") { launchSingleTop = true } },
                 onEntregasRemotas = { nav.navigate("panel") { launchSingleTop = true } },
                 onCerrarSesion = onCerrarSesion
             )

@@ -15,8 +15,8 @@ android {
         applicationId = "cl.duoc.tutorvirtual.v3" // distinto a v1/v2: se instalan lado a lado
         minSdk = 24
         targetSdk = 36 // targetSdk puede mantenerse en 36
-        versionCode = 1
-        versionName = "3.0"
+        versionCode = 2
+        versionName = "3.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
