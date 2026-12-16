@@ -139,3 +139,36 @@ Las ediciones posteriores del borrador no alteran la copia enviada. El profesor 
   5. Grupo, código para compañeros e historial.
 - Estados: En desarrollo → Enviado a evaluación → Evaluado (solo lectura).
 - Base de datos versión 3. Las pantallas antiguas "Mi anteproyecto" y "Mis avances" redirigen a los cuadernos.
+
+## Entrega EFT
+
+### APK firmado
+
+- **APK:** `app/release/app-release.apk`
+- **Llave:** `keystore/esucar.jks` (alias `esucar`)
+- **Configuración:** bloque `signingConfigs` en `app/build.gradle.kts`
+
+Se generó en Android Studio con **Build → Generate Signed App Bundle or APK → APK**, usando el archivo `.jks` y la variante `release`. La firma identifica al autor y permite instalar y actualizar la app en dispositivos reales. En un proyecto real, las contraseñas de la llave se guardan fuera del repositorio.
+
+Para compilar se necesita el archivo `app/google-services.json` de Firebase, que no se publica en el repositorio.
+
+### Pruebas unitarias
+
+Carpeta `app/src/test`. Usan JUnit y MockK para simular la API, sin internet ni servidor.
+
+- `ApiAuthRepositoryTest`: validación de correo, registro, roles (estudiante, profesor, ayudante y coordinador) y errores 401, 409, 500 y sin conexión.
+- `ProfesorGuiaRepositoryTest`: temas, coincidencias, asignación con token y mensajes de error.
+- `CitaRepositoryTest`: formato APA, DOI inválido, errores de Crossref y guardado en Room.
+- `ProfesorGuiaViewModelTest`: validación del perfil del profesor.
+
+### Endpoints
+
+- **Propios:** backend Spring Boot en `https://esucar-tutor-api-production.up.railway.app/` (código en `github.com/hleonCLduoc/Esucar-Backend-`).
+- **Externo:** `GET https://api.crossref.org/works/{doi}` para generar citas APA.
+
+### Trabajo colaborativo
+
+- **Ana Farmer (`anfar24`):** app móvil v3, Room, integración Retrofit, login y registro, profesor guía, cita APA con Crossref, pruebas unitarias y APK firmado.
+- **Hugo León (`hleonCLduoc`):** backend, Supabase, roles, cuentas y contraseñas, entregas, avisos, notificaciones Firebase y despliegue en Railway.
+
+Planificación en Trello: https://trello.com/b/FyC3YLBo/esucar-tutor-virtual
