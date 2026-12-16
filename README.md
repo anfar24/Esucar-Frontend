@@ -41,6 +41,14 @@ Abrir esta carpeta con Android Studio, sincronizar Gradle y ejecutar el módulo 
 ./gradlew.bat connectedDebugAndroidTest lintDebug
 ```
 
+### APK firmada para la entrega
+
+El ejecutable de entrega es [app-release.apk](app/release/app-release.apk). Abre el enlace de GitHub, descarga el archivo e instálalo en el teléfono Android.
+
+Para volver a generarla, usa **Build → Generate Signed App Bundle or APK… → APK**, selecciona la variante **release** y utiliza el almacén de claves `.jks` del equipo. El archivo de firma y sus contraseñas se custodian fuera del repositorio.
+
+Para compilar el frontend con Firebase, coloca la configuración Android en `app/google-services.json`, junto a `app/build.gradle.kts`. La APK generada incorpora esa configuración.
+
 APK de depuración: `app/build/outputs/apk/debug/app-debug.apk`.
 
 La carpeta `output/` contiene archivos locales de trabajo y está excluida del repositorio.
